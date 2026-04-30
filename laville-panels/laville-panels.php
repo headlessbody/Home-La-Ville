@@ -73,16 +73,16 @@ class LaVilleCinematicPanels {
 
         echo '<h2>Global</h2>';
         echo '<div class="laville-grid">';
-        $this->field('Desktop Height', 'global[height_desktop]', $data['global']['height_desktop']);
-        $this->field('Mobile Height', 'global[height_mobile]', $data['global']['height_mobile']);
-        $this->field('Overlay Strength (0-1)', 'global[overlay_strength]', $data['global']['overlay_strength'], 'number', '0', '1', '0.05');
-        $this->field('Animation Speed (ms)', 'global[animation_speed]', $data['global']['animation_speed'], 'number', '250', '2000', '10');
-        $this->select_field('Mobile Mode', 'global[mobile_mode]', $data['global']['mobile_mode'], [
+        $this->field('Desktop Height', self::OPTION_KEY . '[global][height_desktop]', $data['global']['height_desktop']);
+        $this->field('Mobile Height', self::OPTION_KEY . '[global][height_mobile]', $data['global']['height_mobile']);
+        $this->field('Overlay Strength (0-1)', self::OPTION_KEY . '[global][overlay_strength]', $data['global']['overlay_strength'], 'number', '0', '1', '0.05');
+        $this->field('Animation Speed (ms)', self::OPTION_KEY . '[global][animation_speed]', $data['global']['animation_speed'], 'number', '250', '2000', '10');
+        $this->select_field('Mobile Mode', self::OPTION_KEY . '[global][mobile_mode]', $data['global']['mobile_mode'], [
             'tap-expand' => 'Tap Expand',
             'swipe' => 'Swipe'
         ]);
-        $this->field('Accent Color', 'global[accent_color]', $data['global']['accent_color'], 'color');
-        $this->field('Text Color', 'global[text_color]', $data['global']['text_color'], 'color');
+        $this->field('Accent Color', self::OPTION_KEY . '[global][accent_color]', $data['global']['accent_color'], 'color');
+        $this->field('Text Color', self::OPTION_KEY . '[global][text_color]', $data['global']['text_color'], 'color');
         echo '</div>';
 
         for ($i = 0; $i < 3; $i++) {
@@ -91,13 +91,13 @@ class LaVilleCinematicPanels {
             echo '<div class="laville-section">';
             echo '<h2>Section ' . esc_html($index) . '</h2>';
             echo '<div class="laville-grid">';
-            $this->field('Background Image URL', "sections[$i][bg_image]", $section['bg_image']);
-            $this->field('Foreground Image URL', "sections[$i][fg_image]", $section['fg_image']);
-            $this->field('Title', "sections[$i][title]", $section['title']);
-            $this->textarea_field('Text', "sections[$i][text]", $section['text']);
-            $this->field('Button Label', "sections[$i][button_label]", $section['button_label']);
-            $this->field('Button URL', "sections[$i][button_url]", $section['button_url']);
-            $this->select_field('Button Target', "sections[$i][button_target]", $section['button_target'], [
+            $this->field('Background Image URL', self::OPTION_KEY . "[sections][$i][bg_image]", $section['bg_image']);
+            $this->field('Foreground Image URL', self::OPTION_KEY . "[sections][$i][fg_image]", $section['fg_image']);
+            $this->field('Title', self::OPTION_KEY . "[sections][$i][title]", $section['title']);
+            $this->textarea_field('Text', self::OPTION_KEY . "[sections][$i][text]", $section['text']);
+            $this->field('Button Label', self::OPTION_KEY . "[sections][$i][button_label]", $section['button_label']);
+            $this->field('Button URL', self::OPTION_KEY . "[sections][$i][button_url]", $section['button_url']);
+            $this->select_field('Button Target', self::OPTION_KEY . "[sections][$i][button_target]", $section['button_target'], [
                 '_self' => 'Same Tab',
                 '_blank' => 'New Tab'
             ]);
@@ -113,7 +113,7 @@ class LaVilleCinematicPanels {
     private function field($label, $name, $value, $type = 'text', $min = '', $max = '', $step = '') {
         echo '<div>';
         echo '<label>' . esc_html($label) . '</label>';
-        echo '<input type="' . esc_attr($type) . '" name="' . esc_attr(self::OPTION_KEY) . '[' . esc_attr($name) . ']" value="' . esc_attr($value) . '"';
+        echo '<input type="' . esc_attr($type) . '" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '"';
         if ($min !== '') echo ' min="' . esc_attr($min) . '"';
         if ($max !== '') echo ' max="' . esc_attr($max) . '"';
         if ($step !== '') echo ' step="' . esc_attr($step) . '"';
@@ -124,14 +124,14 @@ class LaVilleCinematicPanels {
     private function textarea_field($label, $name, $value) {
         echo '<div>';
         echo '<label>' . esc_html($label) . '</label>';
-        echo '<textarea rows="3" name="' . esc_attr(self::OPTION_KEY) . '[' . esc_attr($name) . ']">' . esc_textarea($value) . '</textarea>';
+        echo '<textarea rows="3" name="' . esc_attr($name) . '">' . esc_textarea($value) . '</textarea>';
         echo '</div>';
     }
 
     private function select_field($label, $name, $value, $options) {
         echo '<div>';
         echo '<label>' . esc_html($label) . '</label>';
-        echo '<select name="' . esc_attr(self::OPTION_KEY) . '[' . esc_attr($name) . ']">';
+        echo '<select name="' . esc_attr($name) . '">';
         foreach ($options as $k => $v) {
             echo '<option value="' . esc_attr($k) . '" ' . selected($value, $k, false) . '>' . esc_html($v) . '</option>';
         }
