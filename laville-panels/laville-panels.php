@@ -1,0 +1,254 @@
+<?php
+/**
+ * Plugin Name: La Ville Cinematic Panels
+ * Description: Full-frame 3-panel cinematic shortcode with per-page settings.
+ * Version: 1.0.0
+ * Author: Home La Ville
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class LaVilleCinematicPanels {
+    const META_KEY = '_laville_panels_settings';
+
+    public function __construct() {
+        add_action('add_meta_boxes', [$this, 'register_meta_box']);
+        add_action('save_post_page', [$this, 'save_page_settings']);
+        add_action('wp_enqueue_scripts', [$this, 'register_assets']);
+        add_shortcode('laville_panels', [$this, 'render_shortcode']);
+    }
+
+    public function register_meta_box() {
+        add_meta_box(
+            'laville_panels_box',
+            'La Ville Panels Settings',
+            [$this, 'render_meta_box'],
+            'page',
+            'normal',
+            'high'
+        );
+    }
+
+    public function render_meta_box($post) {
+        wp_nonce_field('laville_panels_save', 'laville_panels_nonce');
+
+        $defaults = $this->get_defaults();
+        $saved = get_post_meta($post->ID, self::META_KEY, true);
+        $data = is_array($saved) ? array_replace_recursive($defaults, $saved) : $defaults;
+
+        echo '<style>.laville-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.laville-grid label{display:block;font-weight:600;margin-bottom:4px}.laville-grid input,.laville-grid textarea,.laville-grid select{width:100%}.laville-section{margin-top:16px;padding:12px;border:1px solid #ddd;background:#fff}.laville-section h4{margin:0 0 10px}.laville-note{font-size:12px;color:#666}</style>';
+
+        echo '<div class="laville-grid">';
+        $this->field('Desktop Height', 'global[height_desktop]', $data['global']['height_desktop']);
+        $this->field('Mobile Height', 'global[height_mobile]', $data['global']['height_mobile']);
+        $this->field('Overlay Strength (0-1)', 'global[overlay_strength]', $data['global']['overlay_strength'], 'number', '0', '1', '0.05');
+        $this->field('Animation Speed (ms)', 'global[animation_speed]', $data['global']['animation_speed'], 'number', '250', '2000', '10');
+        $this->select_field('Mobile Mode', 'global[mobile_mode]', $data['global']['mobile_mode'], [
+            'tap-expand' => 'Tap Expand',
+            'swipe' => 'Swipe'
+        ]);
+        $this->field('Accent Color', 'global[accent_color]', $data['global']['accent_color'], 'color');
+        $this->field('Text Color', 'global[text_color]', $data['global']['text_color'], 'color');
+        echo '</div>';
+
+        for ($i = 0; $i < 3; $i++) {
+            $index = $i + 1;
+            $section = $data['sections'][$i];
+            echo '<div class="laville-section">';
+            echo '<h4>Section ' . esc_html($index) . '</h4>';
+            echo '<div class="laville-grid">';
+            $this->field('Background Image URL', "sections[$i][bg_image]", $section['bg_image']);
+            $this->field('Foreground Image URL', "sections[$i][fg_image]", $section['fg_image']);
+            $this->field('Title', "sections[$i][title]", $section['title']);
+            $this->textarea_field('Text', "sections[$i][text]", $section['text']);
+            $this->field('Button Label', "sections[$i][button_label]", $section['button_label']);
+            $this->field('Button URL', "sections[$i][button_url]", $section['button_url']);
+            $this->select_field('Button Target', "sections[$i][button_target]", $section['button_target'], [
+                '_self' => 'Same Tab',
+                '_blank' => 'New Tab'
+            ]);
+            echo '</div>';
+            echo '</div>';
+        }
+
+        echo '<p class="laville-note">Use shortcode: <code>[laville_panels]</code></p>';
+    }
+
+    private function field($label, $name, $value, $type = 'text', $min = '', $max = '', $step = '') {
+        echo '<div>';
+        echo '<label>' . esc_html($label) . '</label>';
+        echo '<input type="' . esc_attr($type) . '" name="laville_panels[' . esc_attr($name) . ']" value="' . esc_attr($value) . '"';
+        if ($min !== '') echo ' min="' . esc_attr($min) . '"';
+        if ($max !== '') echo ' max="' . esc_attr($max) . '"';
+        if ($step !== '') echo ' step="' . esc_attr($step) . '"';
+        echo ' />';
+        echo '</div>';
+    }
+
+    private function textarea_field($label, $name, $value) {
+        echo '<div>';
+        echo '<label>' . esc_html($label) . '</label>';
+        echo '<textarea rows="3" name="laville_panels[' . esc_attr($name) . ']">' . esc_textarea($value) . '</textarea>';
+        echo '</div>';
+    }
+
+    private function select_field($label, $name, $value, $options) {
+        echo '<div>';
+        echo '<label>' . esc_html($label) . '</label>';
+        echo '<select name="laville_panels[' . esc_attr($name) . ']">';
+        foreach ($options as $k => $v) {
+            echo '<option value="' . esc_attr($k) . '" ' . selected($value, $k, false) . '>' . esc_html($v) . '</option>';
+        }
+        echo '</select>';
+        echo '</div>';
+    }
+
+    public function save_page_settings($post_id) {
+        if (!isset($_POST['laville_panels_nonce']) || !wp_verify_nonce($_POST['laville_panels_nonce'], 'laville_panels_save')) {
+            return;
+        }
+
+        if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+            return;
+        }
+
+        if (!current_user_can('edit_post', $post_id)) {
+            return;
+        }
+
+        if (!isset($_POST['laville_panels']) || !is_array($_POST['laville_panels'])) {
+            return;
+        }
+
+        $raw = wp_unslash($_POST['laville_panels']);
+        $data = $this->sanitize_settings($raw);
+        update_post_meta($post_id, self::META_KEY, $data);
+    }
+
+    private function sanitize_settings($input) {
+        $defaults = $this->get_defaults();
+        $out = $defaults;
+
+        $out['global']['height_desktop'] = sanitize_text_field($input['global']['height_desktop'] ?? $defaults['global']['height_desktop']);
+        $out['global']['height_mobile'] = sanitize_text_field($input['global']['height_mobile'] ?? $defaults['global']['height_mobile']);
+        $out['global']['overlay_strength'] = (string) max(0, min(1, floatval($input['global']['overlay_strength'] ?? $defaults['global']['overlay_strength'])));
+        $out['global']['animation_speed'] = (string) max(250, min(2000, intval($input['global']['animation_speed'] ?? $defaults['global']['animation_speed'])));
+        $out['global']['mobile_mode'] = in_array(($input['global']['mobile_mode'] ?? ''), ['tap-expand', 'swipe'], true) ? $input['global']['mobile_mode'] : 'tap-expand';
+        $out['global']['accent_color'] = sanitize_hex_color($input['global']['accent_color'] ?? $defaults['global']['accent_color']) ?: $defaults['global']['accent_color'];
+        $out['global']['text_color'] = sanitize_hex_color($input['global']['text_color'] ?? $defaults['global']['text_color']) ?: $defaults['global']['text_color'];
+
+        for ($i = 0; $i < 3; $i++) {
+            $sec = $input['sections'][$i] ?? [];
+            $out['sections'][$i]['bg_image'] = esc_url_raw($sec['bg_image'] ?? '');
+            $out['sections'][$i]['fg_image'] = esc_url_raw($sec['fg_image'] ?? '');
+            $out['sections'][$i]['title'] = sanitize_text_field($sec['title'] ?? '');
+            $out['sections'][$i]['text'] = sanitize_textarea_field($sec['text'] ?? '');
+            $out['sections'][$i]['button_label'] = sanitize_text_field($sec['button_label'] ?? '');
+            $out['sections'][$i]['button_url'] = esc_url_raw($sec['button_url'] ?? '');
+            $out['sections'][$i]['button_target'] = ($sec['button_target'] ?? '_self') === '_blank' ? '_blank' : '_self';
+        }
+
+        return $out;
+    }
+
+    private function get_defaults() {
+        return [
+            'global' => [
+                'height_desktop' => '100vh',
+                'height_mobile' => '100dvh',
+                'overlay_strength' => '0.45',
+                'animation_speed' => '700',
+                'mobile_mode' => 'tap-expand',
+                'accent_color' => '#d6b36a',
+                'text_color' => '#ffffff',
+            ],
+            'sections' => [
+                [
+                    'bg_image' => '',
+                    'fg_image' => '',
+                    'title' => 'Section One',
+                    'text' => 'Add a short cinematic line here.',
+                    'button_label' => 'Explore',
+                    'button_url' => '#',
+                    'button_target' => '_self',
+                ],
+                [
+                    'bg_image' => '',
+                    'fg_image' => '',
+                    'title' => 'Section Two',
+                    'text' => 'Add a short cinematic line here.',
+                    'button_label' => 'Explore',
+                    'button_url' => '#',
+                    'button_target' => '_self',
+                ],
+                [
+                    'bg_image' => '',
+                    'fg_image' => '',
+                    'title' => 'Section Three',
+                    'text' => 'Add a short cinematic line here.',
+                    'button_label' => 'Explore',
+                    'button_url' => '#',
+                    'button_target' => '_self',
+                ],
+            ],
+        ];
+    }
+
+    public function register_assets() {
+        wp_register_style('laville-panels-style', plugin_dir_url(__FILE__) . 'assets/laville-panels.css', [], '1.0.0');
+        wp_register_script('laville-panels-script', plugin_dir_url(__FILE__) . 'assets/laville-panels.js', [], '1.0.0', true);
+    }
+
+    public function render_shortcode($atts) {
+        $post_id = get_the_ID();
+        if (!$post_id) {
+            return '';
+        }
+
+        $defaults = $this->get_defaults();
+        $saved = get_post_meta($post_id, self::META_KEY, true);
+        $data = is_array($saved) ? array_replace_recursive($defaults, $saved) : $defaults;
+
+        wp_enqueue_style('laville-panels-style');
+        wp_enqueue_script('laville-panels-script');
+
+        $uid = 'laville-panels-' . wp_rand(1000, 99999);
+
+        ob_start();
+        ?>
+        <section
+            id="<?php echo esc_attr($uid); ?>"
+            class="laville-panels"
+            data-mobile-mode="<?php echo esc_attr($data['global']['mobile_mode']); ?>"
+            style="--lv-h-desktop:<?php echo esc_attr($data['global']['height_desktop']); ?>;--lv-h-mobile:<?php echo esc_attr($data['global']['height_mobile']); ?>;--lv-overlay:<?php echo esc_attr($data['global']['overlay_strength']); ?>;--lv-speed:<?php echo esc_attr($data['global']['animation_speed']); ?>ms;--lv-accent:<?php echo esc_attr($data['global']['accent_color']); ?>;--lv-text:<?php echo esc_attr($data['global']['text_color']); ?>"
+        >
+            <?php foreach ($data['sections'] as $i => $section) : ?>
+                <article
+                    class="laville-panel <?php echo $i === 0 ? 'is-active' : ''; ?>"
+                    style="--lv-bg:url('<?php echo esc_url($section['bg_image']); ?>')"
+                    data-index="<?php echo esc_attr((string) $i); ?>"
+                    tabindex="0"
+                >
+                    <div class="laville-panel__bg"></div>
+                    <div class="laville-panel__gradient"></div>
+                    <?php if (!empty($section['fg_image'])) : ?>
+                        <img class="laville-panel__fg" src="<?php echo esc_url($section['fg_image']); ?>" alt="<?php echo esc_attr($section['title']); ?>" loading="lazy" />
+                    <?php endif; ?>
+                    <div class="laville-panel__content">
+                        <h2><?php echo esc_html($section['title']); ?></h2>
+                        <p><?php echo esc_html($section['text']); ?></p>
+                        <?php if (!empty($section['button_url']) && !empty($section['button_label'])) : ?>
+                            <a class="laville-panel__btn" href="<?php echo esc_url($section['button_url']); ?>" target="<?php echo esc_attr($section['button_target']); ?>" <?php echo $section['button_target'] === '_blank' ? 'rel="noopener noreferrer"' : ''; ?>><?php echo esc_html($section['button_label']); ?></a>
+                        <?php endif; ?>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </section>
+        <?php
+        return ob_get_clean();
+    }
+}
+
+new LaVilleCinematicPanels();
