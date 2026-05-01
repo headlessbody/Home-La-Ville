@@ -1,207 +1,197 @@
-/* Hard-isolated component styles: minimize theme/Elementor interference */
 .laville-panels {
-  all: initial;
-  display: flex !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: var(--lv-h-desktop, 100vh) !important;
-  min-height: 560px !important;
-  overflow: hidden !important;
-  position: relative !important;
-  isolation: isolate !important;
-  background: #111 !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
-  line-height: 1.2 !important;
-  box-sizing: border-box !important;
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--lv-text, #ffffff);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
 .laville-panels,
 .laville-panels * {
-  box-sizing: border-box !important;
+  box-sizing: border-box;
 }
 
-.laville-top-overlay {
-  position: absolute !important;
-  left: 50% !important;
-  top: 26px !important;
-  transform: translateX(-50%) !important;
-  z-index: 20 !important;
-  text-align: center !important;
-  pointer-events: none !important;
+.laville-main {
+  position: relative;
+  width: 100%;
+  height: var(--lv-main-desktop, 90vh);
+  overflow: hidden;
+  background: #0f0f0f;
 }
 
-.laville-top-overlay__img {
-  display: block !important;
-  width: min(48vw, 520px) !important;
-  max-width: 80vw !important;
-  height: auto !important;
-  margin: 0 auto !important;
-  filter: drop-shadow(0 12px 24px rgba(0,0,0,.38)) !important;
+.laville-main__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: translateX(0) scale(1);
+  transition: opacity var(--lv-speed, 700ms) ease, transform var(--lv-speed, 700ms) ease;
+  will-change: opacity, transform;
 }
 
-.laville-top-overlay__text {
-  margin-top: 10px !important;
-  color: #fff !important;
-  font-size: clamp(14px, 1.5vw, 24px) !important;
-  font-weight: 700 !important;
-  letter-spacing: .04em !important;
-  text-transform: uppercase !important;
-  text-shadow: 0 6px 20px rgba(0,0,0,.72) !important;
+.laville-main__bg.is-active {
+  opacity: 1;
+  z-index: 1;
 }
 
-.laville-panel {
-  position: relative !important;
-  flex: 1 1 0 !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
-  cursor: pointer !important;
-  background-color: #1a1a1a !important;
-  background-size: cover !important;
-  background-position: center center !important;
-  background-repeat: no-repeat !important;
-  transition: flex var(--lv-speed, 700ms) cubic-bezier(.2,.8,.2,1) !important;
+.laville-main__mask-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
 }
 
-.laville-panel.is-active {
-  flex: 6 1 0 !important;
+.laville-main__mask-wrap::before,
+.laville-main__mask-wrap::after {
+  content: "";
+  flex: 1 1 auto;
+  background: var(--lv-overlay-side, #ffffff);
 }
 
-.laville-panel__bg,
-.laville-panel__gradient {
-  display: none !important;
+.laville-main__mask {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: 100%;
+  max-width: none;
 }
 
-.laville-panel__bgimg {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  object-position: center center !important;
-  z-index: 1 !important;
-  display: block !important;
-  opacity: 1 !important;
+.laville-panels[data-effect="zoom-in"] .laville-main__bg.is-entering {
+  transform: scale(1.09);
 }
 
-.laville-panel__fg {
-  position: absolute !important;
-  left: 50% !important;
-  top: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  width: min(56%, 520px) !important;
-  height: auto !important;
-  object-fit: contain !important;
-  z-index: 2 !important;
-  opacity: 0 !important;
-  transition: opacity var(--lv-speed, 700ms) ease !important;
+.laville-panels[data-effect="zoom-in"] .laville-main__bg.is-active {
+  transform: scale(1);
 }
 
-.laville-panel.is-active .laville-panel__fg {
-  opacity: 1 !important;
+.laville-panels[data-effect="zoom-out"] .laville-main__bg.is-entering {
+  transform: scale(0.92);
 }
 
-.laville-panel__content {
-  position: absolute !important;
-  left: clamp(16px, 2.4vw, 34px) !important;
-  right: clamp(16px, 2.4vw, 34px) !important;
-  bottom: clamp(16px, 3.2vh, 36px) !important;
-  z-index: 4 !important;
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  padding: 12px 14px !important;
-  border-radius: 8px !important;
-  background: rgba(0,0,0,.42) !important;
+.laville-panels[data-effect="zoom-out"] .laville-main__bg.is-active {
+  transform: scale(1);
 }
 
-.laville-panel__content h2 {
-  display: block !important;
-  margin: 0 !important;
-  color: #fff !important;
-  font-size: clamp(1rem, 2vw, 2rem) !important;
-  font-weight: 700 !important;
-  letter-spacing: .02em !important;
-  text-transform: uppercase !important;
-  text-shadow: 0 3px 14px rgba(0,0,0,.75) !important;
+.laville-panels[data-effect="slide-left"] .laville-main__bg.is-entering {
+  transform: translateX(8%);
 }
 
-.laville-panel__content p {
-  display: block !important;
-  margin: 8px 0 0 !important;
-  color: #fff !important;
-  font-size: clamp(.86rem, 1.1vw, 1rem) !important;
-  line-height: 1.45 !important;
-  text-shadow: 0 3px 14px rgba(0,0,0,.75) !important;
-  overflow-wrap: anywhere !important;
+.laville-panels[data-effect="slide-left"] .laville-main__bg.is-active {
+  transform: translateX(0);
 }
 
-.laville-panel__btn {
-  display: none !important;
-  margin-top: 12px !important;
-  padding: 10px 16px !important;
-  border: 1px solid var(--lv-accent, #d6b36a) !important;
-  color: #fff !important;
-  text-decoration: none !important;
-  text-transform: uppercase !important;
-  letter-spacing: .06em !important;
-  font-size: .78rem !important;
-  background: rgba(0,0,0,.3) !important;
+.laville-panels[data-effect="slide-right"] .laville-main__bg.is-entering {
+  transform: translateX(-8%);
 }
 
-.laville-panel.is-active .laville-panel__btn {
-  display: inline-block !important;
+.laville-panels[data-effect="slide-right"] .laville-main__bg.is-active {
+  transform: translateX(0);
+}
+
+.laville-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  min-height: var(--lv-bottom-desktop, 10vh);
+}
+
+.laville-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--lv-bottom-desktop, 10vh);
+  padding: 12px 14px;
+  text-align: center;
+  color: var(--lv-text, #ffffff);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  background: #111111;
+  transition: background-color var(--lv-speed, 700ms) ease, color var(--lv-speed, 700ms) ease;
+  cursor: pointer;
+}
+
+.laville-link:last-child {
+  border-right: 0;
+}
+
+.laville-link__title {
+  display: block;
+  font-size: clamp(14px, 1.2vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.laville-link__text {
+  display: none;
+  margin: 0;
+  font-size: clamp(12px, 0.95vw, 14px);
+  line-height: 1.35;
+}
+
+.laville-link__button {
+  display: none;
+  padding: 7px 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.laville-link:hover,
+.laville-link:focus-visible,
+.laville-link.is-active {
+  background: var(--lv-accent, #d6b36a);
+  color: #111111;
+  outline: none;
+}
+
+.laville-link:hover .laville-link__text,
+.laville-link:focus-visible .laville-link__text,
+.laville-link.is-active .laville-link__text,
+.laville-link:hover .laville-link__button,
+.laville-link:focus-visible .laville-link__button,
+.laville-link.is-active .laville-link__button {
+  display: block;
 }
 
 @media (max-width: 980px) {
-  .laville-top-overlay {
-    top: 12px !important;
-  }
-
-  .laville-top-overlay__img {
-    width: min(64vw, 420px) !important;
-  }
-
-  .laville-top-overlay__text {
-    font-size: clamp(12px, 3.8vw, 18px) !important;
-  }
-
   .laville-panels {
-    height: var(--lv-h-mobile, 100dvh) !important;
-    min-height: 100dvh !important;
-    flex-direction: column !important;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
   }
 
-  .laville-panel {
-    flex: 1 1 0 !important;
+  .laville-main {
+    height: var(--lv-main-mobile, 60vh);
+    flex: 0 0 auto;
   }
 
-  .laville-panel.is-active {
-    flex: 3.2 1 0 !important;
+  .laville-links {
+    grid-template-columns: 1fr;
+    flex: 1 1 auto;
+    min-height: 0;
   }
 
-  .laville-panel__fg {
-    width: min(72%, 420px) !important;
+  .laville-link {
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 14px 16px;
   }
-}
 
-.laville-debug {
-  position: fixed;
-  right: 12px;
-  bottom: 12px;
-  z-index: 999999;
-  max-width: min(90vw, 520px);
-  max-height: 42vh;
-  overflow: auto;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(0,0,0,.86);
-  color: #9fffb0;
-  font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  white-space: pre-wrap;
-}
-
-.laville-panels[data-debug="1"] .laville-panel {
-  outline: 2px solid #35ff8e !important;
-  outline-offset: -2px !important;
+  .laville-link:last-child {
+    border-bottom: 0;
+  }
 }

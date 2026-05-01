@@ -1,111 +1,128 @@
 (function () {
-  function renderDebug(root, panels) {
-    var host = document.createElement('div');
-    host.className = 'laville-debug';
-
-    var lines = [];
-    var rootStyle = window.getComputedStyle(root);
-    lines.push('LaVille Debug');
-    lines.push('root size: ' + Math.round(root.getBoundingClientRect().width) + 'x' + Math.round(root.getBoundingClientRect().height));
-    lines.push('root display: ' + rootStyle.display + ' | visibility: ' + rootStyle.visibility + ' | opacity: ' + rootStyle.opacity);
-
-    panels.forEach(function (panel, i) {
-      var s = window.getComputedStyle(panel);
-      var c = panel.querySelector('.laville-panel__content');
-      var cs = c ? window.getComputedStyle(c) : null;
-      var bgImg = panel.querySelector('.laville-panel__bgimg');
-      var bgState = bgImg
-        ? ('img=' + bgImg.currentSrc + ' complete=' + bgImg.complete + ' w=' + bgImg.naturalWidth + ' h=' + bgImg.naturalHeight)
-        : 'img=missing';
-      var r = panel.getBoundingClientRect();
-      var cx = Math.floor(r.left + r.width / 2);
-      var cy = Math.floor(r.top + r.height / 2);
-      var topEl = document.elementFromPoint(cx, cy);
-      var topState = topEl
-        ? ('top=' + topEl.tagName.toLowerCase() + (topEl.className ? '.' + String(topEl.className).trim().replace(/\s+/g, '.') : ''))
-        : 'top=none';
-      lines.push(
-        'panel ' + (i + 1) +
-        ' bgImage=' + s.backgroundImage +
-        ' flex=' + s.flexGrow + '/' + s.flexShrink + '/' + s.flexBasis +
-        ' content=' + (cs ? (cs.display + ',' + cs.visibility + ',' + cs.opacity) : 'missing') +
-        ' ' + bgState +
-        ' ' + topState +
-        ' point=' + cx + ',' + cy
-      );
-    });
-
-    host.textContent = lines.join('\n');
-    document.body.appendChild(host);
-  }
-
   function initPanels(root) {
-    var panels = Array.prototype.slice.call(root.querySelectorAll('.laville-panel'));
-    var overlayText = root.querySelector('.laville-top-overlay__text');
-    var idleOverlayText = root.dataset.overlayIdleText || '';
-    if (!panels.length) return;
+    var layers = Array.prototype.slice.call(root.querySelectorAll('.laville-main__bg'));
+    var links = Array.prototype.slice.call(root.querySelectorAll('.laville-link'));
+    var linksWrap = root.querySelector('.laville-links');
+    var idleBg = root.dataset.idleBg || '';
+    if (layers.length < 2 || !links.length) return;
 
-    function updateOverlay(panel) {
-      if (!overlayText) return;
-      if (!panel) {
-        overlayText.textContent = idleOverlayText;
-        overlayText.style.display = idleOverlayText ? 'block' : 'none';
-        return;
-      }
-      overlayText.style.display = 'block';
-      overlayText.textContent = panel.dataset.overlayText || '';
+    var activeIndex = -1;
+    var activeLayerIndex = 0;
+
+    function setLayerImage(layer, image) {
+      layer.style.backgroundImage = image ? 'url("' + image.replace(/"/g, '\\"') + '")' : 'none';
     }
 
-    function setActive(panel) {
-      panels.forEach(function (p) {
-        p.classList.toggle('is-active', p === panel);
+    function applyBg(index) {
+      var item = links[index];
+      if (!item) return;
+
+      var image = item.dataset.bg || '';
+      var currentLayer = layers[activeLayerIndex];
+      var nextLayerIndex = activeLayerIndex === 0 ? 1 : 0;
+      var nextLayer = layers[nextLayerIndex];
+
+      links.forEach(function (link, i) {
+        link.classList.toggle('is-active', i === index);
       });
-      updateOverlay(panel);
+
+      setLayerImage(nextLayer, image);
+
+      nextLayer.classList.add('is-entering');
+      nextLayer.offsetHeight;
+      currentLayer.classList.remove('is-active');
+      currentLayer.classList.add('is-leaving');
+      nextLayer.classList.add('is-active');
+
+      window.setTimeout(function () {
+        currentLayer.classList.remove('is-leaving');
+        nextLayer.classList.remove('is-entering');
+      }, 40);
+
+      activeLayerIndex = nextLayerIndex;
+      activeIndex = index;
     }
 
-    function clearActive() {
-      panels.forEach(function (p) {
-        p.classList.remove('is-active');
+    function applyIdle() {
+      var currentLayer = layers[activeLayerIndex];
+      var nextLayerIndex = activeLayerIndex === 0 ? 1 : 0;
+      var nextLayer = layers[nextLayerIndex];
+
+      links.forEach(function (link) {
+        link.classList.remove('is-active');
       });
-      updateOverlay(null);
+
+      setLayerImage(nextLayer, idleBg);
+
+      nextLayer.classList.add('is-entering');
+      nextLayer.offsetHeight;
+      currentLayer.classList.remove('is-active');
+      currentLayer.classList.add('is-leaving');
+      nextLayer.classList.add('is-active');
+
+      window.setTimeout(function () {
+        currentLayer.classList.remove('is-leaving');
+        nextLayer.classList.remove('is-entering');
+      }, 40);
+
+      activeLayerIndex = nextLayerIndex;
+      activeIndex = -1;
     }
 
-    panels.forEach(function (panel) {
-      panel.addEventListener('mouseenter', function () {
+    links.forEach(function (item, index) {
+      item.addEventListener('mouseenter', function () {
         if (window.matchMedia('(min-width: 981px)').matches) {
-          setActive(panel);
+          applyBg(index);
         }
       });
 
-      panel.addEventListener('focus', function () {
-        setActive(panel);
+      item.addEventListener('focus', function () {
+        applyBg(index);
       });
 
-      panel.addEventListener('click', function (e) {
+      item.addEventListener('click', function (e) {
+        if (e.target && e.target.closest('.laville-link__button')) {
+          return;
+        }
+
         var isMobile = window.matchMedia('(max-width: 980px)').matches;
         if (!isMobile) return;
 
-        if (!panel.classList.contains('is-active')) {
+        if (activeIndex !== index) {
           e.preventDefault();
-          setActive(panel);
+          applyBg(index);
+        }
+      });
+
+      item.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          applyBg(index);
         }
       });
     });
 
-    root.addEventListener('mouseleave', function () {
-      if (window.matchMedia('(min-width: 981px)').matches) {
-        clearActive();
-      }
-    });
-
-    if (window.matchMedia('(max-width: 980px)').matches) {
-      setActive(panels[0]);
-    } else {
-      updateOverlay(null);
+    if (linksWrap) {
+      linksWrap.addEventListener('mouseleave', function () {
+        if (window.matchMedia('(min-width: 981px)').matches) {
+          applyIdle();
+        }
+      });
     }
 
-    if (root.dataset.debug === '1') {
-      renderDebug(root, panels);
+    if (window.matchMedia('(max-width: 980px)').matches) {
+      setLayerImage(layers[0], links[0].dataset.bg || idleBg);
+      layers[0].classList.add('is-active');
+      layers[1].classList.remove('is-active');
+      links[0].classList.add('is-active');
+      activeIndex = 0;
+      activeLayerIndex = 0;
+    } else {
+      setLayerImage(layers[0], idleBg);
+      layers[0].classList.add('is-active');
+      layers[1].classList.remove('is-active');
+      activeIndex = -1;
+      activeLayerIndex = 0;
     }
   }
 

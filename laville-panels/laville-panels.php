@@ -2,7 +2,7 @@
 /**
  * Plugin Name: La Ville Cinematic Panels
  * Description: Full-frame 3-panel cinematic shortcode with global settings page.
- * Version: 1.2.2
+ * Version: 1.5.0
  * Author: Home La Ville
  */
 
@@ -93,18 +93,22 @@ class LaVilleCinematicPanels {
 
         echo '<h2>Global</h2>';
         echo '<div class="laville-grid">';
-        $this->field('Desktop Height', self::OPTION_KEY . '[global][height_desktop]', $data['global']['height_desktop']);
-        $this->field('Mobile Height', self::OPTION_KEY . '[global][height_mobile]', $data['global']['height_mobile']);
-        $this->field('Overlay Strength (0-1)', self::OPTION_KEY . '[global][overlay_strength]', $data['global']['overlay_strength'], 'number', '0', '1', '0.05');
-        $this->field('Animation Speed (ms)', self::OPTION_KEY . '[global][animation_speed]', $data['global']['animation_speed'], 'number', '250', '2000', '10');
-        $this->select_field('Mobile Mode', self::OPTION_KEY . '[global][mobile_mode]', $data['global']['mobile_mode'], [
-            'tap-expand' => 'Tap Expand',
-            'swipe' => 'Swipe'
+        $this->field('Desktop Main Height', self::OPTION_KEY . '[global][main_height_desktop]', $data['global']['main_height_desktop']);
+        $this->field('Desktop Bottom Height', self::OPTION_KEY . '[global][bottom_height_desktop]', $data['global']['bottom_height_desktop']);
+        $this->field('Mobile Main Height', self::OPTION_KEY . '[global][main_height_mobile]', $data['global']['main_height_mobile']);
+        $this->field('Animation Speed (ms)', self::OPTION_KEY . '[global][animation_speed]', $data['global']['animation_speed'], 'number', '150', '3000', '10');
+        $this->select_field('Transition Effect', self::OPTION_KEY . '[global][transition_effect]', $data['global']['transition_effect'], [
+            'fade' => 'Fade',
+            'zoom-in' => 'Zoom In',
+            'zoom-out' => 'Zoom Out',
+            'slide-left' => 'Slide Left',
+            'slide-right' => 'Slide Right',
         ]);
-        $this->field('Accent Color', self::OPTION_KEY . '[global][accent_color]', $data['global']['accent_color'], 'color');
         $this->field('Text Color', self::OPTION_KEY . '[global][text_color]', $data['global']['text_color'], 'color');
-        $this->media_field('Top Overlay Image URL', self::OPTION_KEY . '[global][overlay_image]', $data['global']['overlay_image']);
-        $this->field('Desktop Idle Overlay Text', self::OPTION_KEY . '[global][overlay_idle_text]', $data['global']['overlay_idle_text']);
+        $this->field('Accent Color', self::OPTION_KEY . '[global][accent_color]', $data['global']['accent_color'], 'color');
+        $this->field('Overlay Side Color', self::OPTION_KEY . '[global][overlay_side_color]', $data['global']['overlay_side_color'], 'color');
+        $this->media_field('Idle Background Image URL', self::OPTION_KEY . '[global][idle_bg_image]', $data['global']['idle_bg_image']);
+        $this->media_field('PNG Mask Overlay URL', self::OPTION_KEY . '[global][overlay_image]', $data['global']['overlay_image']);
         echo '</div>';
 
         for ($i = 0; $i < 3; $i++) {
@@ -114,13 +118,11 @@ class LaVilleCinematicPanels {
             echo '<h2>Section ' . esc_html($index) . '</h2>';
             echo '<div class="laville-grid">';
             $this->media_field('Background Image URL', self::OPTION_KEY . "[sections][$i][bg_image]", $section['bg_image']);
-            $this->media_field('Foreground Image URL', self::OPTION_KEY . "[sections][$i][fg_image]", $section['fg_image']);
-            $this->field('Title', self::OPTION_KEY . "[sections][$i][title]", $section['title']);
-            $this->field('Overlay Text', self::OPTION_KEY . "[sections][$i][overlay_text]", $section['overlay_text']);
+            $this->field('Label', self::OPTION_KEY . "[sections][$i][title]", $section['title']);
             $this->textarea_field('Text', self::OPTION_KEY . "[sections][$i][text]", $section['text']);
             $this->field('Button Label', self::OPTION_KEY . "[sections][$i][button_label]", $section['button_label']);
             $this->field('Button URL', self::OPTION_KEY . "[sections][$i][button_url]", $section['button_url']);
-            $this->select_field('Button Target', self::OPTION_KEY . "[sections][$i][button_target]", $section['button_target'], [
+            $this->select_field('Link Target', self::OPTION_KEY . "[sections][$i][button_target]", $section['button_target'], [
                 '_self' => 'Same Tab',
                 '_blank' => 'New Tab'
             ]);
@@ -178,20 +180,23 @@ class LaVilleCinematicPanels {
 
         $out['global']['height_desktop'] = sanitize_text_field($input['global']['height_desktop'] ?? $defaults['global']['height_desktop']);
         $out['global']['height_mobile'] = sanitize_text_field($input['global']['height_mobile'] ?? $defaults['global']['height_mobile']);
-        $out['global']['overlay_strength'] = (string) max(0, min(1, floatval($input['global']['overlay_strength'] ?? $defaults['global']['overlay_strength'])));
-        $out['global']['animation_speed'] = (string) max(250, min(2000, intval($input['global']['animation_speed'] ?? $defaults['global']['animation_speed'])));
-        $out['global']['mobile_mode'] = in_array(($input['global']['mobile_mode'] ?? ''), ['tap-expand', 'swipe'], true) ? $input['global']['mobile_mode'] : 'tap-expand';
+        $out['global']['main_height_desktop'] = sanitize_text_field($input['global']['main_height_desktop'] ?? $defaults['global']['main_height_desktop']);
+        $out['global']['bottom_height_desktop'] = sanitize_text_field($input['global']['bottom_height_desktop'] ?? $defaults['global']['bottom_height_desktop']);
+        $out['global']['main_height_mobile'] = sanitize_text_field($input['global']['main_height_mobile'] ?? $defaults['global']['main_height_mobile']);
+        $out['global']['animation_speed'] = (string) max(150, min(3000, intval($input['global']['animation_speed'] ?? $defaults['global']['animation_speed'])));
+        $out['global']['transition_effect'] = in_array(($input['global']['transition_effect'] ?? ''), ['fade', 'zoom-in', 'zoom-out', 'slide-left', 'slide-right'], true)
+            ? $input['global']['transition_effect']
+            : 'fade';
         $out['global']['accent_color'] = sanitize_hex_color($input['global']['accent_color'] ?? $defaults['global']['accent_color']) ?: $defaults['global']['accent_color'];
         $out['global']['text_color'] = sanitize_hex_color($input['global']['text_color'] ?? $defaults['global']['text_color']) ?: $defaults['global']['text_color'];
+        $out['global']['overlay_side_color'] = sanitize_hex_color($input['global']['overlay_side_color'] ?? $defaults['global']['overlay_side_color']) ?: $defaults['global']['overlay_side_color'];
+        $out['global']['idle_bg_image'] = esc_url_raw($input['global']['idle_bg_image'] ?? '');
         $out['global']['overlay_image'] = esc_url_raw($input['global']['overlay_image'] ?? '');
-        $out['global']['overlay_idle_text'] = sanitize_text_field($input['global']['overlay_idle_text'] ?? '');
 
         for ($i = 0; $i < 3; $i++) {
             $sec = $input['sections'][$i] ?? [];
             $out['sections'][$i]['bg_image'] = esc_url_raw($sec['bg_image'] ?? '');
-            $out['sections'][$i]['fg_image'] = esc_url_raw($sec['fg_image'] ?? '');
             $out['sections'][$i]['title'] = sanitize_text_field($sec['title'] ?? '');
-            $out['sections'][$i]['overlay_text'] = sanitize_text_field($sec['overlay_text'] ?? '');
             $out['sections'][$i]['text'] = sanitize_textarea_field($sec['text'] ?? '');
             $out['sections'][$i]['button_label'] = sanitize_text_field($sec['button_label'] ?? '');
             $out['sections'][$i]['button_url'] = esc_url_raw($sec['button_url'] ?? '');
@@ -204,44 +209,39 @@ class LaVilleCinematicPanels {
     private function get_defaults() {
         return [
             'global' => [
-                'height_desktop' => '100vh',
-                'height_mobile' => '100dvh',
-                'overlay_strength' => '0.45',
+                'main_height_desktop' => '90vh',
+                'bottom_height_desktop' => '10vh',
+                'main_height_mobile' => '60vh',
                 'animation_speed' => '700',
-                'mobile_mode' => 'tap-expand',
+                'transition_effect' => 'fade',
                 'accent_color' => '#d6b36a',
                 'text_color' => '#ffffff',
+                'overlay_side_color' => '#ffffff',
+                'idle_bg_image' => '',
                 'overlay_image' => '',
-                'overlay_idle_text' => '',
             ],
             'sections' => [
                 [
                     'bg_image' => '',
-                    'fg_image' => '',
                     'title' => 'Section One',
-                    'overlay_text' => 'Section One',
                     'text' => 'Add a short cinematic line here.',
-                    'button_label' => 'Explore',
+                    'button_label' => 'Discover',
                     'button_url' => '#',
                     'button_target' => '_self',
                 ],
                 [
                     'bg_image' => '',
-                    'fg_image' => '',
                     'title' => 'Section Two',
-                    'overlay_text' => 'Section Two',
                     'text' => 'Add a short cinematic line here.',
-                    'button_label' => 'Explore',
+                    'button_label' => 'Discover',
                     'button_url' => '#',
                     'button_target' => '_self',
                 ],
                 [
                     'bg_image' => '',
-                    'fg_image' => '',
                     'title' => 'Section Three',
-                    'overlay_text' => 'Section Three',
                     'text' => 'Add a short cinematic line here.',
-                    'button_label' => 'Explore',
+                    'button_label' => 'Discover',
                     'button_url' => '#',
                     'button_target' => '_self',
                 ],
@@ -282,42 +282,42 @@ class LaVilleCinematicPanels {
         <section
             id="<?php echo esc_attr($uid); ?>"
             class="laville-panels"
-            data-mobile-mode="<?php echo esc_attr($data['global']['mobile_mode']); ?>"
             data-debug="<?php echo esc_attr($debug); ?>"
-            data-overlay-idle-text="<?php echo esc_attr($data['global']['overlay_idle_text']); ?>"
-            style="--lv-h-desktop:<?php echo esc_attr($data['global']['height_desktop']); ?>;--lv-h-mobile:<?php echo esc_attr($data['global']['height_mobile']); ?>;--lv-overlay:<?php echo esc_attr($data['global']['overlay_strength']); ?>;--lv-speed:<?php echo esc_attr($data['global']['animation_speed']); ?>ms;--lv-accent:<?php echo esc_attr($data['global']['accent_color']); ?>;--lv-text:<?php echo esc_attr($data['global']['text_color']); ?>"
+            data-effect="<?php echo esc_attr($data['global']['transition_effect']); ?>"
+            data-idle-bg="<?php echo esc_url($data['global']['idle_bg_image']); ?>"
+            style="--lv-main-desktop:<?php echo esc_attr($data['global']['main_height_desktop']); ?>;--lv-bottom-desktop:<?php echo esc_attr($data['global']['bottom_height_desktop']); ?>;--lv-main-mobile:<?php echo esc_attr($data['global']['main_height_mobile']); ?>;--lv-speed:<?php echo esc_attr($data['global']['animation_speed']); ?>ms;--lv-accent:<?php echo esc_attr($data['global']['accent_color']); ?>;--lv-text:<?php echo esc_attr($data['global']['text_color']); ?>;--lv-overlay-side:<?php echo esc_attr($data['global']['overlay_side_color']); ?>"
         >
-            <div class="laville-top-overlay" aria-hidden="true">
+            <div class="laville-main" aria-live="polite">
+                <div class="laville-main__bg laville-main__bg--a is-active"></div>
+                <div class="laville-main__bg laville-main__bg--b"></div>
                 <?php if (!empty($data['global']['overlay_image'])) : ?>
-                    <img class="laville-top-overlay__img" src="<?php echo esc_url($data['global']['overlay_image']); ?>" alt="" />
+                    <div class="laville-main__mask-wrap" aria-hidden="true">
+                        <img class="laville-main__mask" src="<?php echo esc_url($data['global']['overlay_image']); ?>" alt="" />
+                    </div>
                 <?php endif; ?>
-                <div class="laville-top-overlay__text"><?php echo esc_html($data['sections'][0]['overlay_text'] ?: $data['sections'][0]['title']); ?></div>
             </div>
-            <?php foreach ($data['sections'] as $i => $section) : ?>
-                <article
-                    class="laville-panel"
-                    style="--lv-bg:url('<?php echo esc_url($section['bg_image']); ?>');background-image:url('<?php echo esc_url($section['bg_image']); ?>')"
-                    data-index="<?php echo esc_attr((string) $i); ?>"
-                    data-overlay-text="<?php echo esc_attr($section['overlay_text'] ?: $section['title']); ?>"
-                    tabindex="0"
-                >
-                    <div class="laville-panel__bg"></div>
-                    <div class="laville-panel__gradient"></div>
-                    <?php if (!empty($section['bg_image'])) : ?>
-                        <img class="laville-panel__bgimg" src="<?php echo esc_url($section['bg_image']); ?>" alt="" loading="eager" decoding="async" />
-                    <?php endif; ?>
-                    <?php if (!empty($section['fg_image'])) : ?>
-                        <img class="laville-panel__fg" src="<?php echo esc_url($section['fg_image']); ?>" alt="<?php echo esc_attr($section['title']); ?>" loading="lazy" />
-                    <?php endif; ?>
-                    <div class="laville-panel__content">
-                        <h2><?php echo esc_html($section['title']); ?></h2>
-                        <p><?php echo esc_html($section['text']); ?></p>
-                        <?php if (!empty($section['button_url']) && !empty($section['button_label'])) : ?>
-                            <a class="laville-panel__btn" href="<?php echo esc_url($section['button_url']); ?>" target="<?php echo esc_attr($section['button_target']); ?>" <?php echo $section['button_target'] === '_blank' ? 'rel="noopener noreferrer"' : ''; ?>><?php echo esc_html($section['button_label']); ?></a>
+            <div class="laville-links" role="navigation" aria-label="Panel links">
+                <?php foreach ($data['sections'] as $i => $section) : ?>
+                    <div
+                        class="laville-link"
+                        role="button"
+                        tabindex="0"
+                        data-index="<?php echo esc_attr((string) $i); ?>"
+                        data-bg="<?php echo esc_url($section['bg_image']); ?>"
+                    >
+                        <span class="laville-link__title"><?php echo esc_html($section['title']); ?></span>
+                        <span class="laville-link__text"><?php echo esc_html($section['text']); ?></span>
+                        <?php if (!empty($section['button_url'])) : ?>
+                            <a
+                                class="laville-link__button"
+                                href="<?php echo esc_url($section['button_url']); ?>"
+                                target="<?php echo esc_attr($section['button_target']); ?>"
+                                <?php echo $section['button_target'] === '_blank' ? 'rel="noopener noreferrer"' : ''; ?>
+                            ><?php echo esc_html(!empty($section['button_label']) ? $section['button_label'] : 'Discover'); ?></a>
                         <?php endif; ?>
                     </div>
-                </article>
-            <?php endforeach; ?>
+                <?php endforeach; ?>
+            </div>
         </section>
         <?php
         return ob_get_clean();
