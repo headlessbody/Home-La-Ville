@@ -110,9 +110,9 @@
   min-height: var(--lv-bottom-desktop, 10vh);
   padding: 12px 14px;
   text-align: center;
-  color: var(--lv-text, #ffffff);
+  color: var(--lv-link-text-default, var(--lv-text, #ffffff));
   border-right: 1px solid rgba(255, 255, 255, 0.14);
-  background: #111111;
+  background: var(--lv-link-item-bg-default, var(--lv-link-bg-default, #111111));
   transition: background-color var(--lv-speed, 700ms) ease, color var(--lv-speed, 700ms) ease;
   cursor: pointer;
 }
@@ -136,12 +136,19 @@
   line-height: 1.35;
 }
 
-.laville-link__button {
+.laville-link__buttons {
   display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.laville-link__button {
   padding: 7px 14px;
   border: 1px solid currentColor;
-  border-radius: 999px;
-  color: inherit;
+  border-radius: var(--lv-link-item-btn-radius, 999px);
+  color: var(--lv-link-item-btn-text, inherit);
+  background: var(--lv-link-item-btn-bg, transparent);
   text-decoration: none;
   font-size: 12px;
   font-weight: 600;
@@ -149,21 +156,44 @@
   letter-spacing: 0.04em;
 }
 
+.laville-link__button--secondary {
+  border-radius: var(--lv-link-item-btn2-radius, 999px);
+  color: var(--lv-link-item-btn2-text, inherit);
+  background: var(--lv-link-item-btn2-bg, transparent);
+}
+
 .laville-link:hover,
-.laville-link:focus-visible,
-.laville-link.is-active {
-  background: var(--lv-accent, #d6b36a);
-  color: #111111;
+.laville-link:focus-visible {
+  background: var(--lv-link-item-bg-hover, var(--lv-link-bg-hover, var(--lv-accent, #d6b36a)));
+  color: var(--lv-link-text-hover, #111111);
   outline: none;
+}
+
+.laville-link.is-active {
+  background: var(--lv-link-item-bg-active, var(--lv-link-bg-active, var(--lv-accent, #d6b36a)));
+  color: var(--lv-link-text-active, #111111);
 }
 
 .laville-link:hover .laville-link__text,
 .laville-link:focus-visible .laville-link__text,
 .laville-link.is-active .laville-link__text,
+.laville-link:hover .laville-link__buttons,
+.laville-link:focus-visible .laville-link__buttons,
+.laville-link.is-active .laville-link__buttons {
+  display: flex;
+}
+
 .laville-link:hover .laville-link__button,
-.laville-link:focus-visible .laville-link__button,
+.laville-link:focus-visible .laville-link__button {
+  color: var(--lv-btn-text-hover, #ffffff);
+  background: var(--lv-btn-bg-hover, #111111);
+  border-color: var(--lv-btn-border-hover, #111111);
+}
+
 .laville-link.is-active .laville-link__button {
-  display: block;
+  color: var(--lv-btn-text-active, #ffffff);
+  background: var(--lv-btn-bg-active, #111111);
+  border-color: var(--lv-btn-border-active, #111111);
 }
 
 @media (max-width: 980px) {

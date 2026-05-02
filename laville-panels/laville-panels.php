@@ -2,7 +2,7 @@
 /**
  * Plugin Name: La Ville Cinematic Panels
  * Description: Full-frame 3-panel cinematic shortcode with global settings page.
- * Version: 1.5.0
+ * Version: 1.7.0
  * Author: Home La Ville
  */
 
@@ -107,6 +107,20 @@ class LaVilleCinematicPanels {
         $this->field('Text Color', self::OPTION_KEY . '[global][text_color]', $data['global']['text_color'], 'color');
         $this->field('Accent Color', self::OPTION_KEY . '[global][accent_color]', $data['global']['accent_color'], 'color');
         $this->field('Overlay Side Color', self::OPTION_KEY . '[global][overlay_side_color]', $data['global']['overlay_side_color'], 'color');
+        $this->field('Link Classes', self::OPTION_KEY . '[global][link_classes]', $data['global']['link_classes']);
+        $this->field('Button Classes', self::OPTION_KEY . '[global][button_classes]', $data['global']['button_classes']);
+        $this->field('Section Bg Default', self::OPTION_KEY . '[global][section_bg_default]', $data['global']['section_bg_default'], 'color');
+        $this->field('Section Text Default', self::OPTION_KEY . '[global][section_text_default]', $data['global']['section_text_default'], 'color');
+        $this->field('Section Bg Hover', self::OPTION_KEY . '[global][section_bg_hover]', $data['global']['section_bg_hover'], 'color');
+        $this->field('Section Text Hover', self::OPTION_KEY . '[global][section_text_hover]', $data['global']['section_text_hover'], 'color');
+        $this->field('Section Bg Active', self::OPTION_KEY . '[global][section_bg_active]', $data['global']['section_bg_active'], 'color');
+        $this->field('Section Text Active', self::OPTION_KEY . '[global][section_text_active]', $data['global']['section_text_active'], 'color');
+        $this->field('Button Bg Hover', self::OPTION_KEY . '[global][button_bg_hover]', $data['global']['button_bg_hover'], 'color');
+        $this->field('Button Text Hover', self::OPTION_KEY . '[global][button_text_hover]', $data['global']['button_text_hover'], 'color');
+        $this->field('Button Border Hover', self::OPTION_KEY . '[global][button_border_hover]', $data['global']['button_border_hover'], 'color');
+        $this->field('Button Bg Active', self::OPTION_KEY . '[global][button_bg_active]', $data['global']['button_bg_active'], 'color');
+        $this->field('Button Text Active', self::OPTION_KEY . '[global][button_text_active]', $data['global']['button_text_active'], 'color');
+        $this->field('Button Border Active', self::OPTION_KEY . '[global][button_border_active]', $data['global']['button_border_active'], 'color');
         $this->media_field('Idle Background Image URL', self::OPTION_KEY . '[global][idle_bg_image]', $data['global']['idle_bg_image']);
         $this->media_field('PNG Mask Overlay URL', self::OPTION_KEY . '[global][overlay_image]', $data['global']['overlay_image']);
         echo '</div>';
@@ -118,14 +132,31 @@ class LaVilleCinematicPanels {
             echo '<h2>Section ' . esc_html($index) . '</h2>';
             echo '<div class="laville-grid">';
             $this->media_field('Background Image URL', self::OPTION_KEY . "[sections][$i][bg_image]", $section['bg_image']);
+            $this->field('Background Max Width', self::OPTION_KEY . "[sections][$i][bg_max_width]", $section['bg_max_width']);
             $this->field('Label', self::OPTION_KEY . "[sections][$i][title]", $section['title']);
+            $this->field('Label CSS Style', self::OPTION_KEY . "[sections][$i][title_style]", $section['title_style']);
             $this->textarea_field('Text', self::OPTION_KEY . "[sections][$i][text]", $section['text']);
+            $this->field('Section Bg Default', self::OPTION_KEY . "[sections][$i][bg_color_default]", $section['bg_color_default'], 'color');
+            $this->field('Section Bg Hover', self::OPTION_KEY . "[sections][$i][bg_color_hover]", $section['bg_color_hover'], 'color');
+            $this->field('Section Bg Active', self::OPTION_KEY . "[sections][$i][bg_color_active]", $section['bg_color_active'], 'color');
             $this->field('Button Label', self::OPTION_KEY . "[sections][$i][button_label]", $section['button_label']);
             $this->field('Button URL', self::OPTION_KEY . "[sections][$i][button_url]", $section['button_url']);
             $this->select_field('Link Target', self::OPTION_KEY . "[sections][$i][button_target]", $section['button_target'], [
                 '_self' => 'Same Tab',
                 '_blank' => 'New Tab'
             ]);
+            $this->field('Button Bg Color', self::OPTION_KEY . "[sections][$i][button_bg_color]", $section['button_bg_color'], 'color');
+            $this->field('Button Text Color', self::OPTION_KEY . "[sections][$i][button_text_color]", $section['button_text_color'], 'color');
+            $this->field('Button Border Radius', self::OPTION_KEY . "[sections][$i][button_border_radius]", $section['button_border_radius']);
+            $this->field('Second Button Label', self::OPTION_KEY . "[sections][$i][button2_label]", $section['button2_label']);
+            $this->field('Second Button URL', self::OPTION_KEY . "[sections][$i][button2_url]", $section['button2_url']);
+            $this->select_field('Second Link Target', self::OPTION_KEY . "[sections][$i][button2_target]", $section['button2_target'], [
+                '_self' => 'Same Tab',
+                '_blank' => 'New Tab'
+            ]);
+            $this->field('Second Button Bg Color', self::OPTION_KEY . "[sections][$i][button2_bg_color]", $section['button2_bg_color'], 'color');
+            $this->field('Second Button Text Color', self::OPTION_KEY . "[sections][$i][button2_text_color]", $section['button2_text_color'], 'color');
+            $this->field('Second Button Border Radius', self::OPTION_KEY . "[sections][$i][button2_border_radius]", $section['button2_border_radius']);
             echo '</div>';
             echo '</div>';
         }
@@ -174,6 +205,38 @@ class LaVilleCinematicPanels {
         echo '</div>';
     }
 
+    private function sanitize_class_list($value) {
+        $parts = preg_split('/\s+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY);
+        $sanitized = array_map('sanitize_html_class', $parts);
+        $sanitized = array_filter($sanitized, static function ($cls) {
+            return $cls !== '';
+        });
+        return implode(' ', $sanitized);
+    }
+
+    private function sanitize_css_size($value, $fallback = '') {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return $fallback;
+        }
+
+        return preg_match('/^\d+(?:\.\d+)?(?:px|em|rem|%|vh|vw|dvh|dvw)$/', $value) ? $value : $fallback;
+    }
+
+    private function sanitize_inline_style($value) {
+        $value = trim((string) $value);
+
+        if ($value === '') {
+            return '';
+        }
+
+        $value = wp_strip_all_tags($value);
+        $value = preg_replace('/[^a-zA-Z0-9:#;.,()%\-\s]/', '', $value);
+
+        return trim((string) $value);
+    }
+
     public function sanitize_settings($input) {
         $defaults = $this->get_defaults();
         $out = $defaults;
@@ -190,17 +253,45 @@ class LaVilleCinematicPanels {
         $out['global']['accent_color'] = sanitize_hex_color($input['global']['accent_color'] ?? $defaults['global']['accent_color']) ?: $defaults['global']['accent_color'];
         $out['global']['text_color'] = sanitize_hex_color($input['global']['text_color'] ?? $defaults['global']['text_color']) ?: $defaults['global']['text_color'];
         $out['global']['overlay_side_color'] = sanitize_hex_color($input['global']['overlay_side_color'] ?? $defaults['global']['overlay_side_color']) ?: $defaults['global']['overlay_side_color'];
+        $out['global']['link_classes'] = $this->sanitize_class_list($input['global']['link_classes'] ?? $defaults['global']['link_classes']);
+        $out['global']['button_classes'] = $this->sanitize_class_list($input['global']['button_classes'] ?? $defaults['global']['button_classes']);
+        $out['global']['section_bg_default'] = sanitize_hex_color($input['global']['section_bg_default'] ?? $defaults['global']['section_bg_default']) ?: $defaults['global']['section_bg_default'];
+        $out['global']['section_text_default'] = sanitize_hex_color($input['global']['section_text_default'] ?? $defaults['global']['section_text_default']) ?: $defaults['global']['section_text_default'];
+        $out['global']['section_bg_hover'] = sanitize_hex_color($input['global']['section_bg_hover'] ?? $defaults['global']['section_bg_hover']) ?: $defaults['global']['section_bg_hover'];
+        $out['global']['section_text_hover'] = sanitize_hex_color($input['global']['section_text_hover'] ?? $defaults['global']['section_text_hover']) ?: $defaults['global']['section_text_hover'];
+        $out['global']['section_bg_active'] = sanitize_hex_color($input['global']['section_bg_active'] ?? $defaults['global']['section_bg_active']) ?: $defaults['global']['section_bg_active'];
+        $out['global']['section_text_active'] = sanitize_hex_color($input['global']['section_text_active'] ?? $defaults['global']['section_text_active']) ?: $defaults['global']['section_text_active'];
+        $out['global']['button_bg_hover'] = sanitize_hex_color($input['global']['button_bg_hover'] ?? $defaults['global']['button_bg_hover']) ?: $defaults['global']['button_bg_hover'];
+        $out['global']['button_text_hover'] = sanitize_hex_color($input['global']['button_text_hover'] ?? $defaults['global']['button_text_hover']) ?: $defaults['global']['button_text_hover'];
+        $out['global']['button_border_hover'] = sanitize_hex_color($input['global']['button_border_hover'] ?? $defaults['global']['button_border_hover']) ?: $defaults['global']['button_border_hover'];
+        $out['global']['button_bg_active'] = sanitize_hex_color($input['global']['button_bg_active'] ?? $defaults['global']['button_bg_active']) ?: $defaults['global']['button_bg_active'];
+        $out['global']['button_text_active'] = sanitize_hex_color($input['global']['button_text_active'] ?? $defaults['global']['button_text_active']) ?: $defaults['global']['button_text_active'];
+        $out['global']['button_border_active'] = sanitize_hex_color($input['global']['button_border_active'] ?? $defaults['global']['button_border_active']) ?: $defaults['global']['button_border_active'];
         $out['global']['idle_bg_image'] = esc_url_raw($input['global']['idle_bg_image'] ?? '');
         $out['global']['overlay_image'] = esc_url_raw($input['global']['overlay_image'] ?? '');
 
         for ($i = 0; $i < 3; $i++) {
             $sec = $input['sections'][$i] ?? [];
             $out['sections'][$i]['bg_image'] = esc_url_raw($sec['bg_image'] ?? '');
+            $out['sections'][$i]['bg_max_width'] = $this->sanitize_css_size($sec['bg_max_width'] ?? '', '');
             $out['sections'][$i]['title'] = sanitize_text_field($sec['title'] ?? '');
-            $out['sections'][$i]['text'] = sanitize_textarea_field($sec['text'] ?? '');
+            $out['sections'][$i]['title_style'] = $this->sanitize_inline_style($sec['title_style'] ?? '');
+            $out['sections'][$i]['text'] = wp_kses_post($sec['text'] ?? '');
+            $out['sections'][$i]['bg_color_default'] = sanitize_hex_color($sec['bg_color_default'] ?? '') ?: '';
+            $out['sections'][$i]['bg_color_hover'] = sanitize_hex_color($sec['bg_color_hover'] ?? '') ?: '';
+            $out['sections'][$i]['bg_color_active'] = sanitize_hex_color($sec['bg_color_active'] ?? '') ?: '';
             $out['sections'][$i]['button_label'] = sanitize_text_field($sec['button_label'] ?? '');
             $out['sections'][$i]['button_url'] = esc_url_raw($sec['button_url'] ?? '');
             $out['sections'][$i]['button_target'] = ($sec['button_target'] ?? '_self') === '_blank' ? '_blank' : '_self';
+            $out['sections'][$i]['button_bg_color'] = sanitize_hex_color($sec['button_bg_color'] ?? '') ?: '';
+            $out['sections'][$i]['button_text_color'] = sanitize_hex_color($sec['button_text_color'] ?? '') ?: '';
+            $out['sections'][$i]['button_border_radius'] = $this->sanitize_css_size($sec['button_border_radius'] ?? '', '');
+            $out['sections'][$i]['button2_label'] = sanitize_text_field($sec['button2_label'] ?? '');
+            $out['sections'][$i]['button2_url'] = esc_url_raw($sec['button2_url'] ?? '');
+            $out['sections'][$i]['button2_target'] = ($sec['button2_target'] ?? '_self') === '_blank' ? '_blank' : '_self';
+            $out['sections'][$i]['button2_bg_color'] = sanitize_hex_color($sec['button2_bg_color'] ?? '') ?: '';
+            $out['sections'][$i]['button2_text_color'] = sanitize_hex_color($sec['button2_text_color'] ?? '') ?: '';
+            $out['sections'][$i]['button2_border_radius'] = $this->sanitize_css_size($sec['button2_border_radius'] ?? '', '');
         }
 
         return $out;
@@ -217,33 +308,89 @@ class LaVilleCinematicPanels {
                 'accent_color' => '#d6b36a',
                 'text_color' => '#ffffff',
                 'overlay_side_color' => '#ffffff',
+                'link_classes' => '',
+                'button_classes' => '',
+                'section_bg_default' => '#111111',
+                'section_text_default' => '#ffffff',
+                'section_bg_hover' => '#d6b36a',
+                'section_text_hover' => '#111111',
+                'section_bg_active' => '#d6b36a',
+                'section_text_active' => '#111111',
+                'button_bg_hover' => '#111111',
+                'button_text_hover' => '#ffffff',
+                'button_border_hover' => '#111111',
+                'button_bg_active' => '#111111',
+                'button_text_active' => '#ffffff',
+                'button_border_active' => '#111111',
                 'idle_bg_image' => '',
                 'overlay_image' => '',
             ],
             'sections' => [
                 [
                     'bg_image' => '',
+                    'bg_max_width' => '',
                     'title' => 'Section One',
+                    'title_style' => '',
                     'text' => 'Add a short cinematic line here.',
+                    'bg_color_default' => '',
+                    'bg_color_hover' => '',
+                    'bg_color_active' => '',
                     'button_label' => 'Discover',
                     'button_url' => '#',
                     'button_target' => '_self',
+                    'button_bg_color' => '',
+                    'button_text_color' => '',
+                    'button_border_radius' => '',
+                    'button2_label' => '',
+                    'button2_url' => '',
+                    'button2_target' => '_self',
+                    'button2_bg_color' => '',
+                    'button2_text_color' => '',
+                    'button2_border_radius' => '',
                 ],
                 [
                     'bg_image' => '',
+                    'bg_max_width' => '',
                     'title' => 'Section Two',
+                    'title_style' => '',
                     'text' => 'Add a short cinematic line here.',
+                    'bg_color_default' => '',
+                    'bg_color_hover' => '',
+                    'bg_color_active' => '',
                     'button_label' => 'Discover',
                     'button_url' => '#',
                     'button_target' => '_self',
+                    'button_bg_color' => '',
+                    'button_text_color' => '',
+                    'button_border_radius' => '',
+                    'button2_label' => '',
+                    'button2_url' => '',
+                    'button2_target' => '_self',
+                    'button2_bg_color' => '',
+                    'button2_text_color' => '',
+                    'button2_border_radius' => '',
                 ],
                 [
                     'bg_image' => '',
+                    'bg_max_width' => '',
                     'title' => 'Section Three',
+                    'title_style' => '',
                     'text' => 'Add a short cinematic line here.',
+                    'bg_color_default' => '',
+                    'bg_color_hover' => '',
+                    'bg_color_active' => '',
                     'button_label' => 'Discover',
                     'button_url' => '#',
                     'button_target' => '_self',
+                    'button_bg_color' => '',
+                    'button_text_color' => '',
+                    'button_border_radius' => '',
+                    'button2_label' => '',
+                    'button2_url' => '',
+                    'button2_target' => '_self',
+                    'button2_bg_color' => '',
+                    'button2_text_color' => '',
+                    'button2_border_radius' => '',
                 ],
             ],
         ];
@@ -285,7 +432,7 @@ class LaVilleCinematicPanels {
             data-debug="<?php echo esc_attr($debug); ?>"
             data-effect="<?php echo esc_attr($data['global']['transition_effect']); ?>"
             data-idle-bg="<?php echo esc_url($data['global']['idle_bg_image']); ?>"
-            style="--lv-main-desktop:<?php echo esc_attr($data['global']['main_height_desktop']); ?>;--lv-bottom-desktop:<?php echo esc_attr($data['global']['bottom_height_desktop']); ?>;--lv-main-mobile:<?php echo esc_attr($data['global']['main_height_mobile']); ?>;--lv-speed:<?php echo esc_attr($data['global']['animation_speed']); ?>ms;--lv-accent:<?php echo esc_attr($data['global']['accent_color']); ?>;--lv-text:<?php echo esc_attr($data['global']['text_color']); ?>;--lv-overlay-side:<?php echo esc_attr($data['global']['overlay_side_color']); ?>"
+            style="--lv-main-desktop:<?php echo esc_attr($data['global']['main_height_desktop']); ?>;--lv-bottom-desktop:<?php echo esc_attr($data['global']['bottom_height_desktop']); ?>;--lv-main-mobile:<?php echo esc_attr($data['global']['main_height_mobile']); ?>;--lv-speed:<?php echo esc_attr($data['global']['animation_speed']); ?>ms;--lv-accent:<?php echo esc_attr($data['global']['accent_color']); ?>;--lv-text:<?php echo esc_attr($data['global']['text_color']); ?>;--lv-overlay-side:<?php echo esc_attr($data['global']['overlay_side_color']); ?>;--lv-link-bg-default:<?php echo esc_attr($data['global']['section_bg_default']); ?>;--lv-link-text-default:<?php echo esc_attr($data['global']['section_text_default']); ?>;--lv-link-bg-hover:<?php echo esc_attr($data['global']['section_bg_hover']); ?>;--lv-link-text-hover:<?php echo esc_attr($data['global']['section_text_hover']); ?>;--lv-link-bg-active:<?php echo esc_attr($data['global']['section_bg_active']); ?>;--lv-link-text-active:<?php echo esc_attr($data['global']['section_text_active']); ?>;--lv-btn-bg-hover:<?php echo esc_attr($data['global']['button_bg_hover']); ?>;--lv-btn-text-hover:<?php echo esc_attr($data['global']['button_text_hover']); ?>;--lv-btn-border-hover:<?php echo esc_attr($data['global']['button_border_hover']); ?>;--lv-btn-bg-active:<?php echo esc_attr($data['global']['button_bg_active']); ?>;--lv-btn-text-active:<?php echo esc_attr($data['global']['button_text_active']); ?>;--lv-btn-border-active:<?php echo esc_attr($data['global']['button_border_active']); ?>"
         >
             <div class="laville-main" aria-live="polite">
                 <div class="laville-main__bg laville-main__bg--a is-active"></div>
@@ -299,21 +446,35 @@ class LaVilleCinematicPanels {
             <div class="laville-links" role="navigation" aria-label="Panel links">
                 <?php foreach ($data['sections'] as $i => $section) : ?>
                     <div
-                        class="laville-link"
+                        class="laville-link <?php echo esc_attr($data['global']['link_classes']); ?>"
                         role="button"
                         tabindex="0"
                         data-index="<?php echo esc_attr((string) $i); ?>"
                         data-bg="<?php echo esc_url($section['bg_image']); ?>"
+                        data-bg-max-width="<?php echo esc_attr($section['bg_max_width']); ?>"
+                        style="--lv-link-item-bg-default:<?php echo esc_attr(!empty($section['bg_color_default']) ? $section['bg_color_default'] : $data['global']['section_bg_default']); ?>;--lv-link-item-bg-hover:<?php echo esc_attr(!empty($section['bg_color_hover']) ? $section['bg_color_hover'] : $data['global']['section_bg_hover']); ?>;--lv-link-item-bg-active:<?php echo esc_attr(!empty($section['bg_color_active']) ? $section['bg_color_active'] : $data['global']['section_bg_active']); ?>;--lv-link-item-btn-bg:<?php echo esc_attr($section['button_bg_color']); ?>;--lv-link-item-btn-text:<?php echo esc_attr($section['button_text_color']); ?>;--lv-link-item-btn-radius:<?php echo esc_attr(!empty($section['button_border_radius']) ? $section['button_border_radius'] : '999px'); ?>;--lv-link-item-btn2-bg:<?php echo esc_attr($section['button2_bg_color']); ?>;--lv-link-item-btn2-text:<?php echo esc_attr($section['button2_text_color']); ?>;--lv-link-item-btn2-radius:<?php echo esc_attr(!empty($section['button2_border_radius']) ? $section['button2_border_radius'] : '999px'); ?>"
                     >
-                        <span class="laville-link__title"><?php echo esc_html($section['title']); ?></span>
-                        <span class="laville-link__text"><?php echo esc_html($section['text']); ?></span>
-                        <?php if (!empty($section['button_url'])) : ?>
-                            <a
-                                class="laville-link__button"
-                                href="<?php echo esc_url($section['button_url']); ?>"
-                                target="<?php echo esc_attr($section['button_target']); ?>"
-                                <?php echo $section['button_target'] === '_blank' ? 'rel="noopener noreferrer"' : ''; ?>
-                            ><?php echo esc_html(!empty($section['button_label']) ? $section['button_label'] : 'Discover'); ?></a>
+                        <span class="laville-link__title" style="<?php echo esc_attr($section['title_style']); ?>"><?php echo esc_html($section['title']); ?></span>
+                        <div class="laville-link__text"><?php echo wp_kses_post($section['text']); ?></div>
+                        <?php if (!empty($section['button_url']) || !empty($section['button2_url'])) : ?>
+                            <div class="laville-link__buttons">
+                                <?php if (!empty($section['button_url'])) : ?>
+                                    <a
+                                        class="laville-link__button laville-link__button--primary <?php echo esc_attr($data['global']['button_classes']); ?>"
+                                        href="<?php echo esc_url($section['button_url']); ?>"
+                                        target="<?php echo esc_attr($section['button_target']); ?>"
+                                        <?php echo $section['button_target'] === '_blank' ? 'rel="noopener noreferrer"' : ''; ?>
+                                    ><?php echo esc_html(!empty($section['button_label']) ? $section['button_label'] : 'Discover'); ?></a>
+                                <?php endif; ?>
+                                <?php if (!empty($section['button2_url'])) : ?>
+                                    <a
+                                        class="laville-link__button laville-link__button--secondary <?php echo esc_attr($data['global']['button_classes']); ?>"
+                                        href="<?php echo esc_url($section['button2_url']); ?>"
+                                        target="<?php echo esc_attr($section['button2_target']); ?>"
+                                        <?php echo $section['button2_target'] === '_blank' ? 'rel="noopener noreferrer"' : ''; ?>
+                                    ><?php echo esc_html(!empty($section['button2_label']) ? $section['button2_label'] : 'Discover'); ?></a>
+                                <?php endif; ?>
+                            </div>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>

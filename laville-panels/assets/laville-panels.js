@@ -4,13 +4,44 @@
     var links = Array.prototype.slice.call(root.querySelectorAll('.laville-link'));
     var linksWrap = root.querySelector('.laville-links');
     var idleBg = root.dataset.idleBg || '';
+    var mobileIdleDelay = 5000;
     if (layers.length < 2 || !links.length) return;
 
     var activeIndex = -1;
     var activeLayerIndex = 0;
+    var mobileIdleTimer = null;
 
-    function setLayerImage(layer, image) {
+    function isMobileViewport() {
+      return window.matchMedia('(max-width: 980px)').matches;
+    }
+
+    function clearMobileIdleTimer() {
+      if (mobileIdleTimer) {
+        window.clearTimeout(mobileIdleTimer);
+        mobileIdleTimer = null;
+      }
+    }
+
+    function scheduleMobileIdle() {
+      clearMobileIdleTimer();
+
+      if (!isMobileViewport()) {
+        return;
+      }
+
+      mobileIdleTimer = window.setTimeout(function () {
+        applyIdle(true);
+      }, mobileIdleDelay);
+    }
+
+    function setLayerImage(layer, image, maxWidth) {
       layer.style.backgroundImage = image ? 'url("' + image.replace(/"/g, '\\"') + '")' : 'none';
+
+      if (image && maxWidth) {
+        layer.style.backgroundSize = 'min(100%, ' + maxWidth + ') auto';
+      } else {
+        layer.style.backgroundSize = 'cover';
+      }
     }
 
     function applyBg(index) {
@@ -18,6 +49,7 @@
       if (!item) return;
 
       var image = item.dataset.bg || '';
+      var maxWidth = item.dataset.bgMaxWidth || '';
       var currentLayer = layers[activeLayerIndex];
       var nextLayerIndex = activeLayerIndex === 0 ? 1 : 0;
       var nextLayer = layers[nextLayerIndex];
@@ -26,7 +58,7 @@
         link.classList.toggle('is-active', i === index);
       });
 
-      setLayerImage(nextLayer, image);
+      setLayerImage(nextLayer, image, maxWidth);
 
       nextLayer.classList.add('is-entering');
       nextLayer.offsetHeight;
@@ -41,16 +73,21 @@
 
       activeLayerIndex = nextLayerIndex;
       activeIndex = index;
+      scheduleMobileIdle();
     }
 
-    function applyIdle() {
+    function applyIdle(preserveSelection) {
+      clearMobileIdleTimer();
+
       var currentLayer = layers[activeLayerIndex];
       var nextLayerIndex = activeLayerIndex === 0 ? 1 : 0;
       var nextLayer = layers[nextLayerIndex];
 
-      links.forEach(function (link) {
-        link.classList.remove('is-active');
-      });
+      if (!preserveSelection) {
+        links.forEach(function (link) {
+          link.classList.remove('is-active');
+        });
+      }
 
       setLayerImage(nextLayer, idleBg);
 
@@ -66,7 +103,9 @@
       }, 40);
 
       activeLayerIndex = nextLayerIndex;
-      activeIndex = -1;
+      if (!preserveSelection) {
+        activeIndex = -1;
+      }
     }
 
     links.forEach(function (item, index) {
@@ -85,7 +124,7 @@
           return;
         }
 
-        var isMobile = window.matchMedia('(max-width: 980px)').matches;
+        var isMobile = isMobileViewport();
         if (!isMobile) return;
 
         if (activeIndex !== index) {
@@ -110,12 +149,14 @@
       });
     }
 
-    if (window.matchMedia('(max-width: 980px)').matches) {
-      setLayerImage(layers[0], links[0].dataset.bg || idleBg);
+    if (isMobileViewport()) {
+      setLayerImage(layers[0], idleBg);
       layers[0].classList.add('is-active');
       layers[1].classList.remove('is-active');
-      links[0].classList.add('is-active');
-      activeIndex = 0;
+      links.forEach(function (link) {
+        link.classList.remove('is-active');
+      });
+      activeIndex = -1;
       activeLayerIndex = 0;
     } else {
       setLayerImage(layers[0], idleBg);
