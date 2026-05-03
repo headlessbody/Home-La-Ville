@@ -5,6 +5,8 @@
     var linksWrap = root.querySelector('.laville-links');
     var mask = root.querySelector('.laville-main__mask');
     var initialBg = root.dataset.initialBg || '';
+    var autoplayInitialDelay = parseInt(root.dataset.autoplayInitialDelay || '5000', 10);
+    var autoplaySectionPause = parseInt(root.dataset.autoplaySectionPause || '5000', 10);
     var initialReturnDelay = parseInt(root.dataset.initialReturnDelay || '10000', 10);
     var idleBg = root.dataset.idleBg || '';
     var idleBgMaxWidth = root.dataset.idleBgMaxWidth || '';
@@ -17,10 +19,23 @@
     var currentState = 'initial';
     var sectionIdleTimer = null;
     var initialReturnTimer = null;
+    var autoplayTimer = null;
+    var autoplayStarted = false;
+    var autoplayStoppedByUser = false;
 
     if (isNaN(initialReturnDelay) || initialReturnDelay < 1000) {
       initialReturnDelay = 10000;
     }
+
+    if (isNaN(autoplayInitialDelay) || autoplayInitialDelay < 1000) {
+      autoplayInitialDelay = 5000;
+    }
+
+    if (isNaN(autoplaySectionPause) || autoplaySectionPause < 1000) {
+      autoplaySectionPause = 5000;
+    }
+
+    sectionIdleDelay = autoplaySectionPause;
 
     if (!initialBg) {
       initialBg = idleBg;
@@ -51,6 +66,19 @@
     function clearAllTimers() {
       clearSectionIdleTimer();
       clearInitialReturnTimer();
+      clearAutoplayTimer();
+    }
+
+    function clearAutoplayTimer() {
+      if (autoplayTimer) {
+        window.clearTimeout(autoplayTimer);
+        autoplayTimer = null;
+      }
+    }
+
+    function stopAutoplay() {
+      autoplayStoppedByUser = true;
+      clearAutoplayTimer();
     }
 
     function scheduleSectionIdle() {
@@ -72,6 +100,40 @@
       initialReturnTimer = window.setTimeout(function () {
         applyInitial();
       }, initialReturnDelay);
+    }
+
+    function runAutoplayStep(index) {
+      if (autoplayStoppedByUser) {
+        return;
+      }
+
+      if (index >= links.length) {
+        autoplayTimer = window.setTimeout(function () {
+          applyIdle();
+        }, autoplaySectionPause);
+        return;
+      }
+
+      applyBg(index, {
+        suppressSectionIdle: true,
+        source: 'autoplay'
+      });
+
+      autoplayTimer = window.setTimeout(function () {
+        runAutoplayStep(index + 1);
+      }, autoplaySectionPause);
+    }
+
+    function startAutoplay() {
+      if (autoplayStarted || autoplayStoppedByUser) {
+        return;
+      }
+
+      autoplayStarted = true;
+      clearAutoplayTimer();
+      autoplayTimer = window.setTimeout(function () {
+        runAutoplayStep(0);
+      }, autoplayInitialDelay);
     }
 
     function setLayerImage(layer, image, sizeConfig) {
@@ -128,14 +190,20 @@
       currentState = nextState;
     }
 
-    function applyBg(index) {
+    function applyBg(index, options) {
       var item = links[index];
       if (!item) return;
 
+      options = options || {};
       var image = item.dataset.bg || '';
       var maxWidth = item.dataset.bgMaxWidth || '';
 
-      clearAllTimers();
+      clearSectionIdleTimer();
+      clearInitialReturnTimer();
+
+      if (options.source !== 'autoplay') {
+        stopAutoplay();
+      }
 
       links.forEach(function (link, i) {
         link.classList.toggle('is-active', i === index);
@@ -143,7 +211,10 @@
 
       transitionToImage(image, maxWidth, 'section');
       activeIndex = index;
-      scheduleSectionIdle();
+
+      if (!options.suppressSectionIdle) {
+        scheduleSectionIdle();
+      }
     }
 
     function applyIdle() {
@@ -169,18 +240,25 @@
       activeIndex = -1;
     }
 
+    function handleUserInteraction() {
+      stopAutoplay();
+    }
+
     links.forEach(function (item, index) {
       item.addEventListener('mouseenter', function () {
+        handleUserInteraction();
         if (window.matchMedia('(min-width: 981px)').matches) {
           applyBg(index);
         }
       });
 
       item.addEventListener('focus', function () {
+        handleUserInteraction();
         applyBg(index);
       });
 
       item.addEventListener('click', function (e) {
+        handleUserInteraction();
         if (e.target && e.target.closest('.laville-link__button')) {
           return;
         }
@@ -196,6 +274,7 @@
 
       item.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ' ') {
+          handleUserInteraction();
           e.preventDefault();
           applyBg(index);
         }
@@ -219,6 +298,7 @@
     activeIndex = -1;
     activeLayerIndex = 0;
     currentState = 'initial';
+    startAutoplay();
 
     window.addEventListener('resize', function () {
       if (activeIndex === -1) {

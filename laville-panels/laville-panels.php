@@ -2,7 +2,7 @@
 /**
  * Plugin Name: La Ville Cinematic Panels
  * Description: Full-frame 3-panel cinematic shortcode with global settings page.
- * Version: 1.9.0
+ * Version: 1.10.0
  * Author: Home La Ville
  */
 
@@ -108,6 +108,8 @@ class LaVilleCinematicPanels {
         $this->field('Link Classes', self::OPTION_KEY . '[global][link_classes]', $data['global']['link_classes']);
         $this->field('Button Classes', self::OPTION_KEY . '[global][button_classes]', $data['global']['button_classes']);
         $this->media_field('Initial Background Image URL', self::OPTION_KEY . '[global][initial_bg_image]', $data['global']['initial_bg_image']);
+        $this->field('Autoplay Initial Delay (ms)', self::OPTION_KEY . '[global][autoplay_initial_delay]', $data['global']['autoplay_initial_delay'], 'number', '1000', '60000', '100');
+        $this->field('Autoplay Section Pause (ms)', self::OPTION_KEY . '[global][autoplay_section_pause]', $data['global']['autoplay_section_pause'], 'number', '1000', '60000', '100');
         $this->field('Initial Return Delay (ms)', self::OPTION_KEY . '[global][initial_return_delay]', $data['global']['initial_return_delay'], 'number', '1000', '60000', '100');
         $this->media_field('Idle Background Image URL', self::OPTION_KEY . '[global][idle_bg_image]', $data['global']['idle_bg_image']);
         $this->field('Idle Background Max Width', self::OPTION_KEY . '[global][idle_bg_max_width]', $data['global']['idle_bg_max_width']);
@@ -257,6 +259,8 @@ class LaVilleCinematicPanels {
         $out['global']['link_classes'] = $this->sanitize_class_list($input['global']['link_classes'] ?? $defaults['global']['link_classes']);
         $out['global']['button_classes'] = $this->sanitize_class_list($input['global']['button_classes'] ?? $defaults['global']['button_classes']);
         $out['global']['initial_bg_image'] = esc_url_raw($input['global']['initial_bg_image'] ?? '');
+        $out['global']['autoplay_initial_delay'] = (string) max(1000, min(60000, intval($input['global']['autoplay_initial_delay'] ?? $defaults['global']['autoplay_initial_delay'])));
+        $out['global']['autoplay_section_pause'] = (string) max(1000, min(60000, intval($input['global']['autoplay_section_pause'] ?? $defaults['global']['autoplay_section_pause'])));
         $out['global']['initial_return_delay'] = (string) max(1000, min(60000, intval($input['global']['initial_return_delay'] ?? $defaults['global']['initial_return_delay'])));
         $out['global']['idle_bg_image'] = esc_url_raw($input['global']['idle_bg_image'] ?? '');
         $out['global']['idle_bg_max_width'] = $this->sanitize_css_size($input['global']['idle_bg_max_width'] ?? '', '');
@@ -324,6 +328,8 @@ class LaVilleCinematicPanels {
                 'link_classes' => '',
                 'button_classes' => '',
                 'initial_bg_image' => '',
+                'autoplay_initial_delay' => '5000',
+                'autoplay_section_pause' => '5000',
                 'initial_return_delay' => '10000',
                 'idle_bg_image' => '',
                 'idle_bg_max_width' => '',
@@ -473,6 +479,8 @@ class LaVilleCinematicPanels {
             data-debug="<?php echo esc_attr($debug); ?>"
             data-effect="<?php echo esc_attr($data['global']['transition_effect']); ?>"
             data-initial-bg="<?php echo esc_url($data['global']['initial_bg_image']); ?>"
+            data-autoplay-initial-delay="<?php echo esc_attr($data['global']['autoplay_initial_delay']); ?>"
+            data-autoplay-section-pause="<?php echo esc_attr($data['global']['autoplay_section_pause']); ?>"
             data-initial-return-delay="<?php echo esc_attr($data['global']['initial_return_delay']); ?>"
             data-idle-bg="<?php echo esc_url($data['global']['idle_bg_image']); ?>"
             data-idle-bg-max-width="<?php echo esc_attr($data['global']['idle_bg_max_width']); ?>"
