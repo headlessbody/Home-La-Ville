@@ -2,7 +2,7 @@
 /**
  * Plugin Name: La Ville Cinematic Panels
  * Description: Full-frame 3-panel cinematic shortcode with global settings page.
- * Version: 1.7.0
+ * Version: 1.9.0
  * Author: Home La Ville
  */
 
@@ -104,24 +104,17 @@ class LaVilleCinematicPanels {
             'slide-left' => 'Slide Left',
             'slide-right' => 'Slide Right',
         ]);
-        $this->field('Text Color', self::OPTION_KEY . '[global][text_color]', $data['global']['text_color'], 'color');
-        $this->field('Accent Color', self::OPTION_KEY . '[global][accent_color]', $data['global']['accent_color'], 'color');
         $this->field('Overlay Side Color', self::OPTION_KEY . '[global][overlay_side_color]', $data['global']['overlay_side_color'], 'color');
         $this->field('Link Classes', self::OPTION_KEY . '[global][link_classes]', $data['global']['link_classes']);
         $this->field('Button Classes', self::OPTION_KEY . '[global][button_classes]', $data['global']['button_classes']);
-        $this->field('Section Bg Default', self::OPTION_KEY . '[global][section_bg_default]', $data['global']['section_bg_default'], 'color');
-        $this->field('Section Text Default', self::OPTION_KEY . '[global][section_text_default]', $data['global']['section_text_default'], 'color');
-        $this->field('Section Bg Hover', self::OPTION_KEY . '[global][section_bg_hover]', $data['global']['section_bg_hover'], 'color');
-        $this->field('Section Text Hover', self::OPTION_KEY . '[global][section_text_hover]', $data['global']['section_text_hover'], 'color');
-        $this->field('Section Bg Active', self::OPTION_KEY . '[global][section_bg_active]', $data['global']['section_bg_active'], 'color');
-        $this->field('Section Text Active', self::OPTION_KEY . '[global][section_text_active]', $data['global']['section_text_active'], 'color');
-        $this->field('Button Bg Hover', self::OPTION_KEY . '[global][button_bg_hover]', $data['global']['button_bg_hover'], 'color');
-        $this->field('Button Text Hover', self::OPTION_KEY . '[global][button_text_hover]', $data['global']['button_text_hover'], 'color');
-        $this->field('Button Border Hover', self::OPTION_KEY . '[global][button_border_hover]', $data['global']['button_border_hover'], 'color');
-        $this->field('Button Bg Active', self::OPTION_KEY . '[global][button_bg_active]', $data['global']['button_bg_active'], 'color');
-        $this->field('Button Text Active', self::OPTION_KEY . '[global][button_text_active]', $data['global']['button_text_active'], 'color');
-        $this->field('Button Border Active', self::OPTION_KEY . '[global][button_border_active]', $data['global']['button_border_active'], 'color');
+        $this->media_field('Initial Background Image URL', self::OPTION_KEY . '[global][initial_bg_image]', $data['global']['initial_bg_image']);
+        $this->field('Initial Return Delay (ms)', self::OPTION_KEY . '[global][initial_return_delay]', $data['global']['initial_return_delay'], 'number', '1000', '60000', '100');
         $this->media_field('Idle Background Image URL', self::OPTION_KEY . '[global][idle_bg_image]', $data['global']['idle_bg_image']);
+        $this->field('Idle Background Max Width', self::OPTION_KEY . '[global][idle_bg_max_width]', $data['global']['idle_bg_max_width']);
+        $this->select_field('Idle Bg Width Source', self::OPTION_KEY . '[global][idle_bg_width_source]', $data['global']['idle_bg_width_source'], [
+            'max-width' => 'Use Idle Background Max Width',
+            'overlay' => 'Match PNG Mask Overlay Width',
+        ]);
         $this->media_field('PNG Mask Overlay URL', self::OPTION_KEY . '[global][overlay_image]', $data['global']['overlay_image']);
         echo '</div>';
 
@@ -136,9 +129,15 @@ class LaVilleCinematicPanels {
             $this->field('Label', self::OPTION_KEY . "[sections][$i][title]", $section['title']);
             $this->field('Label CSS Style', self::OPTION_KEY . "[sections][$i][title_style]", $section['title_style']);
             $this->textarea_field('Text', self::OPTION_KEY . "[sections][$i][text]", $section['text']);
-            $this->field('Section Bg Default', self::OPTION_KEY . "[sections][$i][bg_color_default]", $section['bg_color_default'], 'color');
-            $this->field('Section Bg Hover', self::OPTION_KEY . "[sections][$i][bg_color_hover]", $section['bg_color_hover'], 'color');
-            $this->field('Section Bg Active', self::OPTION_KEY . "[sections][$i][bg_color_active]", $section['bg_color_active'], 'color');
+            $this->field('Desktop Bg Default', self::OPTION_KEY . "[sections][$i][bg_color_default_desktop]", $section['bg_color_default_desktop'], 'color');
+            $this->field('Desktop Bg Hover', self::OPTION_KEY . "[sections][$i][bg_color_hover_desktop]", $section['bg_color_hover_desktop'], 'color');
+            $this->field('Desktop Bg Active', self::OPTION_KEY . "[sections][$i][bg_color_active_desktop]", $section['bg_color_active_desktop'], 'color');
+            $this->field('Mobile Bg Default', self::OPTION_KEY . "[sections][$i][bg_color_default_mobile]", $section['bg_color_default_mobile'], 'color');
+            $this->field('Mobile Bg Hover', self::OPTION_KEY . "[sections][$i][bg_color_hover_mobile]", $section['bg_color_hover_mobile'], 'color');
+            $this->field('Mobile Bg Active', self::OPTION_KEY . "[sections][$i][bg_color_active_mobile]", $section['bg_color_active_mobile'], 'color');
+            $this->field('Text Color Default', self::OPTION_KEY . "[sections][$i][text_color_default]", $section['text_color_default'], 'color');
+            $this->field('Text Color Hover', self::OPTION_KEY . "[sections][$i][text_color_hover]", $section['text_color_hover'], 'color');
+            $this->field('Text Color Active', self::OPTION_KEY . "[sections][$i][text_color_active]", $section['text_color_active'], 'color');
             $this->field('Button Label', self::OPTION_KEY . "[sections][$i][button_label]", $section['button_label']);
             $this->field('Button URL', self::OPTION_KEY . "[sections][$i][button_url]", $section['button_url']);
             $this->select_field('Link Target', self::OPTION_KEY . "[sections][$i][button_target]", $section['button_target'], [
@@ -148,6 +147,12 @@ class LaVilleCinematicPanels {
             $this->field('Button Bg Color', self::OPTION_KEY . "[sections][$i][button_bg_color]", $section['button_bg_color'], 'color');
             $this->field('Button Text Color', self::OPTION_KEY . "[sections][$i][button_text_color]", $section['button_text_color'], 'color');
             $this->field('Button Border Radius', self::OPTION_KEY . "[sections][$i][button_border_radius]", $section['button_border_radius']);
+            $this->field('Button Hover Bg', self::OPTION_KEY . "[sections][$i][button_bg_hover]", $section['button_bg_hover'], 'color');
+            $this->field('Button Hover Text', self::OPTION_KEY . "[sections][$i][button_text_hover]", $section['button_text_hover'], 'color');
+            $this->field('Button Hover Border', self::OPTION_KEY . "[sections][$i][button_border_hover]", $section['button_border_hover'], 'color');
+            $this->field('Button Active Bg', self::OPTION_KEY . "[sections][$i][button_bg_active]", $section['button_bg_active'], 'color');
+            $this->field('Button Active Text', self::OPTION_KEY . "[sections][$i][button_text_active]", $section['button_text_active'], 'color');
+            $this->field('Button Active Border', self::OPTION_KEY . "[sections][$i][button_border_active]", $section['button_border_active'], 'color');
             $this->field('Second Button Label', self::OPTION_KEY . "[sections][$i][button2_label]", $section['button2_label']);
             $this->field('Second Button URL', self::OPTION_KEY . "[sections][$i][button2_url]", $section['button2_url']);
             $this->select_field('Second Link Target', self::OPTION_KEY . "[sections][$i][button2_target]", $section['button2_target'], [
@@ -241,8 +246,6 @@ class LaVilleCinematicPanels {
         $defaults = $this->get_defaults();
         $out = $defaults;
 
-        $out['global']['height_desktop'] = sanitize_text_field($input['global']['height_desktop'] ?? $defaults['global']['height_desktop']);
-        $out['global']['height_mobile'] = sanitize_text_field($input['global']['height_mobile'] ?? $defaults['global']['height_mobile']);
         $out['global']['main_height_desktop'] = sanitize_text_field($input['global']['main_height_desktop'] ?? $defaults['global']['main_height_desktop']);
         $out['global']['bottom_height_desktop'] = sanitize_text_field($input['global']['bottom_height_desktop'] ?? $defaults['global']['bottom_height_desktop']);
         $out['global']['main_height_mobile'] = sanitize_text_field($input['global']['main_height_mobile'] ?? $defaults['global']['main_height_mobile']);
@@ -250,42 +253,54 @@ class LaVilleCinematicPanels {
         $out['global']['transition_effect'] = in_array(($input['global']['transition_effect'] ?? ''), ['fade', 'zoom-in', 'zoom-out', 'slide-left', 'slide-right'], true)
             ? $input['global']['transition_effect']
             : 'fade';
-        $out['global']['accent_color'] = sanitize_hex_color($input['global']['accent_color'] ?? $defaults['global']['accent_color']) ?: $defaults['global']['accent_color'];
-        $out['global']['text_color'] = sanitize_hex_color($input['global']['text_color'] ?? $defaults['global']['text_color']) ?: $defaults['global']['text_color'];
         $out['global']['overlay_side_color'] = sanitize_hex_color($input['global']['overlay_side_color'] ?? $defaults['global']['overlay_side_color']) ?: $defaults['global']['overlay_side_color'];
         $out['global']['link_classes'] = $this->sanitize_class_list($input['global']['link_classes'] ?? $defaults['global']['link_classes']);
         $out['global']['button_classes'] = $this->sanitize_class_list($input['global']['button_classes'] ?? $defaults['global']['button_classes']);
-        $out['global']['section_bg_default'] = sanitize_hex_color($input['global']['section_bg_default'] ?? $defaults['global']['section_bg_default']) ?: $defaults['global']['section_bg_default'];
-        $out['global']['section_text_default'] = sanitize_hex_color($input['global']['section_text_default'] ?? $defaults['global']['section_text_default']) ?: $defaults['global']['section_text_default'];
-        $out['global']['section_bg_hover'] = sanitize_hex_color($input['global']['section_bg_hover'] ?? $defaults['global']['section_bg_hover']) ?: $defaults['global']['section_bg_hover'];
-        $out['global']['section_text_hover'] = sanitize_hex_color($input['global']['section_text_hover'] ?? $defaults['global']['section_text_hover']) ?: $defaults['global']['section_text_hover'];
-        $out['global']['section_bg_active'] = sanitize_hex_color($input['global']['section_bg_active'] ?? $defaults['global']['section_bg_active']) ?: $defaults['global']['section_bg_active'];
-        $out['global']['section_text_active'] = sanitize_hex_color($input['global']['section_text_active'] ?? $defaults['global']['section_text_active']) ?: $defaults['global']['section_text_active'];
-        $out['global']['button_bg_hover'] = sanitize_hex_color($input['global']['button_bg_hover'] ?? $defaults['global']['button_bg_hover']) ?: $defaults['global']['button_bg_hover'];
-        $out['global']['button_text_hover'] = sanitize_hex_color($input['global']['button_text_hover'] ?? $defaults['global']['button_text_hover']) ?: $defaults['global']['button_text_hover'];
-        $out['global']['button_border_hover'] = sanitize_hex_color($input['global']['button_border_hover'] ?? $defaults['global']['button_border_hover']) ?: $defaults['global']['button_border_hover'];
-        $out['global']['button_bg_active'] = sanitize_hex_color($input['global']['button_bg_active'] ?? $defaults['global']['button_bg_active']) ?: $defaults['global']['button_bg_active'];
-        $out['global']['button_text_active'] = sanitize_hex_color($input['global']['button_text_active'] ?? $defaults['global']['button_text_active']) ?: $defaults['global']['button_text_active'];
-        $out['global']['button_border_active'] = sanitize_hex_color($input['global']['button_border_active'] ?? $defaults['global']['button_border_active']) ?: $defaults['global']['button_border_active'];
+        $out['global']['initial_bg_image'] = esc_url_raw($input['global']['initial_bg_image'] ?? '');
+        $out['global']['initial_return_delay'] = (string) max(1000, min(60000, intval($input['global']['initial_return_delay'] ?? $defaults['global']['initial_return_delay'])));
         $out['global']['idle_bg_image'] = esc_url_raw($input['global']['idle_bg_image'] ?? '');
+        $out['global']['idle_bg_max_width'] = $this->sanitize_css_size($input['global']['idle_bg_max_width'] ?? '', '');
+        $out['global']['idle_bg_width_source'] = ($input['global']['idle_bg_width_source'] ?? 'max-width') === 'overlay' ? 'overlay' : 'max-width';
         $out['global']['overlay_image'] = esc_url_raw($input['global']['overlay_image'] ?? '');
 
         for ($i = 0; $i < 3; $i++) {
             $sec = $input['sections'][$i] ?? [];
+            $legacy_global_text = sanitize_hex_color($input['global']['text_color'] ?? $defaults['global']['text_color']) ?: $defaults['global']['text_color'];
+            $legacy_global_button_bg_hover = sanitize_hex_color($input['global']['button_bg_hover'] ?? $defaults['global']['button_bg_hover']) ?: $defaults['global']['button_bg_hover'];
+            $legacy_global_button_text_hover = sanitize_hex_color($input['global']['button_text_hover'] ?? $defaults['global']['button_text_hover']) ?: $defaults['global']['button_text_hover'];
+            $legacy_global_button_border_hover = sanitize_hex_color($input['global']['button_border_hover'] ?? $defaults['global']['button_border_hover']) ?: $defaults['global']['button_border_hover'];
+            $legacy_global_button_bg_active = sanitize_hex_color($input['global']['button_bg_active'] ?? $defaults['global']['button_bg_active']) ?: $defaults['global']['button_bg_active'];
+            $legacy_global_button_text_active = sanitize_hex_color($input['global']['button_text_active'] ?? $defaults['global']['button_text_active']) ?: $defaults['global']['button_text_active'];
+            $legacy_global_button_border_active = sanitize_hex_color($input['global']['button_border_active'] ?? $defaults['global']['button_border_active']) ?: $defaults['global']['button_border_active'];
             $out['sections'][$i]['bg_image'] = esc_url_raw($sec['bg_image'] ?? '');
             $out['sections'][$i]['bg_max_width'] = $this->sanitize_css_size($sec['bg_max_width'] ?? '', '');
             $out['sections'][$i]['title'] = sanitize_text_field($sec['title'] ?? '');
             $out['sections'][$i]['title_style'] = $this->sanitize_inline_style($sec['title_style'] ?? '');
             $out['sections'][$i]['text'] = wp_kses_post($sec['text'] ?? '');
-            $out['sections'][$i]['bg_color_default'] = sanitize_hex_color($sec['bg_color_default'] ?? '') ?: '';
-            $out['sections'][$i]['bg_color_hover'] = sanitize_hex_color($sec['bg_color_hover'] ?? '') ?: '';
-            $out['sections'][$i]['bg_color_active'] = sanitize_hex_color($sec['bg_color_active'] ?? '') ?: '';
+            $legacy_default = sanitize_hex_color($sec['bg_color_default'] ?? '') ?: '';
+            $legacy_hover = sanitize_hex_color($sec['bg_color_hover'] ?? '') ?: '';
+            $legacy_active = sanitize_hex_color($sec['bg_color_active'] ?? '') ?: '';
+            $out['sections'][$i]['bg_color_default_desktop'] = sanitize_hex_color($sec['bg_color_default_desktop'] ?? $legacy_default) ?: $legacy_default;
+            $out['sections'][$i]['bg_color_hover_desktop'] = sanitize_hex_color($sec['bg_color_hover_desktop'] ?? $legacy_hover) ?: $legacy_hover;
+            $out['sections'][$i]['bg_color_active_desktop'] = sanitize_hex_color($sec['bg_color_active_desktop'] ?? $legacy_active) ?: $legacy_active;
+            $out['sections'][$i]['bg_color_default_mobile'] = sanitize_hex_color($sec['bg_color_default_mobile'] ?? '') ?: '';
+            $out['sections'][$i]['bg_color_hover_mobile'] = sanitize_hex_color($sec['bg_color_hover_mobile'] ?? '') ?: '';
+            $out['sections'][$i]['bg_color_active_mobile'] = sanitize_hex_color($sec['bg_color_active_mobile'] ?? '') ?: '';
+            $out['sections'][$i]['text_color_default'] = sanitize_hex_color($sec['text_color_default'] ?? $legacy_global_text) ?: $legacy_global_text;
+            $out['sections'][$i]['text_color_hover'] = sanitize_hex_color($sec['text_color_hover'] ?? $legacy_global_text) ?: $legacy_global_text;
+            $out['sections'][$i]['text_color_active'] = sanitize_hex_color($sec['text_color_active'] ?? $legacy_global_text) ?: $legacy_global_text;
             $out['sections'][$i]['button_label'] = sanitize_text_field($sec['button_label'] ?? '');
             $out['sections'][$i]['button_url'] = esc_url_raw($sec['button_url'] ?? '');
             $out['sections'][$i]['button_target'] = ($sec['button_target'] ?? '_self') === '_blank' ? '_blank' : '_self';
             $out['sections'][$i]['button_bg_color'] = sanitize_hex_color($sec['button_bg_color'] ?? '') ?: '';
             $out['sections'][$i]['button_text_color'] = sanitize_hex_color($sec['button_text_color'] ?? '') ?: '';
             $out['sections'][$i]['button_border_radius'] = $this->sanitize_css_size($sec['button_border_radius'] ?? '', '');
+            $out['sections'][$i]['button_bg_hover'] = sanitize_hex_color($sec['button_bg_hover'] ?? $legacy_global_button_bg_hover) ?: $legacy_global_button_bg_hover;
+            $out['sections'][$i]['button_text_hover'] = sanitize_hex_color($sec['button_text_hover'] ?? $legacy_global_button_text_hover) ?: $legacy_global_button_text_hover;
+            $out['sections'][$i]['button_border_hover'] = sanitize_hex_color($sec['button_border_hover'] ?? $legacy_global_button_border_hover) ?: $legacy_global_button_border_hover;
+            $out['sections'][$i]['button_bg_active'] = sanitize_hex_color($sec['button_bg_active'] ?? $legacy_global_button_bg_active) ?: $legacy_global_button_bg_active;
+            $out['sections'][$i]['button_text_active'] = sanitize_hex_color($sec['button_text_active'] ?? $legacy_global_button_text_active) ?: $legacy_global_button_text_active;
+            $out['sections'][$i]['button_border_active'] = sanitize_hex_color($sec['button_border_active'] ?? $legacy_global_button_border_active) ?: $legacy_global_button_border_active;
             $out['sections'][$i]['button2_label'] = sanitize_text_field($sec['button2_label'] ?? '');
             $out['sections'][$i]['button2_url'] = esc_url_raw($sec['button2_url'] ?? '');
             $out['sections'][$i]['button2_target'] = ($sec['button2_target'] ?? '_self') === '_blank' ? '_blank' : '_self';
@@ -305,24 +320,14 @@ class LaVilleCinematicPanels {
                 'main_height_mobile' => '60vh',
                 'animation_speed' => '700',
                 'transition_effect' => 'fade',
-                'accent_color' => '#d6b36a',
-                'text_color' => '#ffffff',
                 'overlay_side_color' => '#ffffff',
                 'link_classes' => '',
                 'button_classes' => '',
-                'section_bg_default' => '#111111',
-                'section_text_default' => '#ffffff',
-                'section_bg_hover' => '#d6b36a',
-                'section_text_hover' => '#111111',
-                'section_bg_active' => '#d6b36a',
-                'section_text_active' => '#111111',
-                'button_bg_hover' => '#111111',
-                'button_text_hover' => '#ffffff',
-                'button_border_hover' => '#111111',
-                'button_bg_active' => '#111111',
-                'button_text_active' => '#ffffff',
-                'button_border_active' => '#111111',
+                'initial_bg_image' => '',
+                'initial_return_delay' => '10000',
                 'idle_bg_image' => '',
+                'idle_bg_max_width' => '',
+                'idle_bg_width_source' => 'max-width',
                 'overlay_image' => '',
             ],
             'sections' => [
@@ -332,15 +337,27 @@ class LaVilleCinematicPanels {
                     'title' => 'Section One',
                     'title_style' => '',
                     'text' => 'Add a short cinematic line here.',
-                    'bg_color_default' => '',
-                    'bg_color_hover' => '',
-                    'bg_color_active' => '',
+                    'bg_color_default_desktop' => '#111111',
+                    'bg_color_hover_desktop' => '#d6b36a',
+                    'bg_color_active_desktop' => '#d6b36a',
+                    'bg_color_default_mobile' => '#111111',
+                    'bg_color_hover_mobile' => '#d6b36a',
+                    'bg_color_active_mobile' => '#d6b36a',
+                    'text_color_default' => '#ffffff',
+                    'text_color_hover' => '#ffffff',
+                    'text_color_active' => '#ffffff',
                     'button_label' => 'Discover',
                     'button_url' => '#',
                     'button_target' => '_self',
                     'button_bg_color' => '',
                     'button_text_color' => '',
                     'button_border_radius' => '',
+                    'button_bg_hover' => '#111111',
+                    'button_text_hover' => '#ffffff',
+                    'button_border_hover' => '#111111',
+                    'button_bg_active' => '#111111',
+                    'button_text_active' => '#ffffff',
+                    'button_border_active' => '#111111',
                     'button2_label' => '',
                     'button2_url' => '',
                     'button2_target' => '_self',
@@ -354,15 +371,27 @@ class LaVilleCinematicPanels {
                     'title' => 'Section Two',
                     'title_style' => '',
                     'text' => 'Add a short cinematic line here.',
-                    'bg_color_default' => '',
-                    'bg_color_hover' => '',
-                    'bg_color_active' => '',
+                    'bg_color_default_desktop' => '#111111',
+                    'bg_color_hover_desktop' => '#d6b36a',
+                    'bg_color_active_desktop' => '#d6b36a',
+                    'bg_color_default_mobile' => '#111111',
+                    'bg_color_hover_mobile' => '#d6b36a',
+                    'bg_color_active_mobile' => '#d6b36a',
+                    'text_color_default' => '#ffffff',
+                    'text_color_hover' => '#ffffff',
+                    'text_color_active' => '#ffffff',
                     'button_label' => 'Discover',
                     'button_url' => '#',
                     'button_target' => '_self',
                     'button_bg_color' => '',
                     'button_text_color' => '',
                     'button_border_radius' => '',
+                    'button_bg_hover' => '#111111',
+                    'button_text_hover' => '#ffffff',
+                    'button_border_hover' => '#111111',
+                    'button_bg_active' => '#111111',
+                    'button_text_active' => '#ffffff',
+                    'button_border_active' => '#111111',
                     'button2_label' => '',
                     'button2_url' => '',
                     'button2_target' => '_self',
@@ -376,15 +405,27 @@ class LaVilleCinematicPanels {
                     'title' => 'Section Three',
                     'title_style' => '',
                     'text' => 'Add a short cinematic line here.',
-                    'bg_color_default' => '',
-                    'bg_color_hover' => '',
-                    'bg_color_active' => '',
+                    'bg_color_default_desktop' => '#111111',
+                    'bg_color_hover_desktop' => '#d6b36a',
+                    'bg_color_active_desktop' => '#d6b36a',
+                    'bg_color_default_mobile' => '#111111',
+                    'bg_color_hover_mobile' => '#d6b36a',
+                    'bg_color_active_mobile' => '#d6b36a',
+                    'text_color_default' => '#ffffff',
+                    'text_color_hover' => '#ffffff',
+                    'text_color_active' => '#ffffff',
                     'button_label' => 'Discover',
                     'button_url' => '#',
                     'button_target' => '_self',
                     'button_bg_color' => '',
                     'button_text_color' => '',
                     'button_border_radius' => '',
+                    'button_bg_hover' => '#111111',
+                    'button_text_hover' => '#ffffff',
+                    'button_border_hover' => '#111111',
+                    'button_bg_active' => '#111111',
+                    'button_text_active' => '#ffffff',
+                    'button_border_active' => '#111111',
                     'button2_label' => '',
                     'button2_url' => '',
                     'button2_target' => '_self',
@@ -431,8 +472,12 @@ class LaVilleCinematicPanels {
             class="laville-panels"
             data-debug="<?php echo esc_attr($debug); ?>"
             data-effect="<?php echo esc_attr($data['global']['transition_effect']); ?>"
+            data-initial-bg="<?php echo esc_url($data['global']['initial_bg_image']); ?>"
+            data-initial-return-delay="<?php echo esc_attr($data['global']['initial_return_delay']); ?>"
             data-idle-bg="<?php echo esc_url($data['global']['idle_bg_image']); ?>"
-            style="--lv-main-desktop:<?php echo esc_attr($data['global']['main_height_desktop']); ?>;--lv-bottom-desktop:<?php echo esc_attr($data['global']['bottom_height_desktop']); ?>;--lv-main-mobile:<?php echo esc_attr($data['global']['main_height_mobile']); ?>;--lv-speed:<?php echo esc_attr($data['global']['animation_speed']); ?>ms;--lv-accent:<?php echo esc_attr($data['global']['accent_color']); ?>;--lv-text:<?php echo esc_attr($data['global']['text_color']); ?>;--lv-overlay-side:<?php echo esc_attr($data['global']['overlay_side_color']); ?>;--lv-link-bg-default:<?php echo esc_attr($data['global']['section_bg_default']); ?>;--lv-link-text-default:<?php echo esc_attr($data['global']['section_text_default']); ?>;--lv-link-bg-hover:<?php echo esc_attr($data['global']['section_bg_hover']); ?>;--lv-link-text-hover:<?php echo esc_attr($data['global']['section_text_hover']); ?>;--lv-link-bg-active:<?php echo esc_attr($data['global']['section_bg_active']); ?>;--lv-link-text-active:<?php echo esc_attr($data['global']['section_text_active']); ?>;--lv-btn-bg-hover:<?php echo esc_attr($data['global']['button_bg_hover']); ?>;--lv-btn-text-hover:<?php echo esc_attr($data['global']['button_text_hover']); ?>;--lv-btn-border-hover:<?php echo esc_attr($data['global']['button_border_hover']); ?>;--lv-btn-bg-active:<?php echo esc_attr($data['global']['button_bg_active']); ?>;--lv-btn-text-active:<?php echo esc_attr($data['global']['button_text_active']); ?>;--lv-btn-border-active:<?php echo esc_attr($data['global']['button_border_active']); ?>"
+            data-idle-bg-max-width="<?php echo esc_attr($data['global']['idle_bg_max_width']); ?>"
+            data-idle-bg-width-source="<?php echo esc_attr($data['global']['idle_bg_width_source']); ?>"
+            style="--lv-main-desktop:<?php echo esc_attr($data['global']['main_height_desktop']); ?>;--lv-bottom-desktop:<?php echo esc_attr($data['global']['bottom_height_desktop']); ?>;--lv-main-mobile:<?php echo esc_attr($data['global']['main_height_mobile']); ?>;--lv-speed:<?php echo esc_attr($data['global']['animation_speed']); ?>ms;--lv-overlay-side:<?php echo esc_attr($data['global']['overlay_side_color']); ?>"
         >
             <div class="laville-main" aria-live="polite">
                 <div class="laville-main__bg laville-main__bg--a is-active"></div>
@@ -452,7 +497,7 @@ class LaVilleCinematicPanels {
                         data-index="<?php echo esc_attr((string) $i); ?>"
                         data-bg="<?php echo esc_url($section['bg_image']); ?>"
                         data-bg-max-width="<?php echo esc_attr($section['bg_max_width']); ?>"
-                        style="--lv-link-item-bg-default:<?php echo esc_attr(!empty($section['bg_color_default']) ? $section['bg_color_default'] : $data['global']['section_bg_default']); ?>;--lv-link-item-bg-hover:<?php echo esc_attr(!empty($section['bg_color_hover']) ? $section['bg_color_hover'] : $data['global']['section_bg_hover']); ?>;--lv-link-item-bg-active:<?php echo esc_attr(!empty($section['bg_color_active']) ? $section['bg_color_active'] : $data['global']['section_bg_active']); ?>;--lv-link-item-btn-bg:<?php echo esc_attr($section['button_bg_color']); ?>;--lv-link-item-btn-text:<?php echo esc_attr($section['button_text_color']); ?>;--lv-link-item-btn-radius:<?php echo esc_attr(!empty($section['button_border_radius']) ? $section['button_border_radius'] : '999px'); ?>;--lv-link-item-btn2-bg:<?php echo esc_attr($section['button2_bg_color']); ?>;--lv-link-item-btn2-text:<?php echo esc_attr($section['button2_text_color']); ?>;--lv-link-item-btn2-radius:<?php echo esc_attr(!empty($section['button2_border_radius']) ? $section['button2_border_radius'] : '999px'); ?>"
+                        style="--lv-link-item-bg-default-desktop:<?php echo esc_attr($section['bg_color_default_desktop']); ?>;--lv-link-item-bg-hover-desktop:<?php echo esc_attr($section['bg_color_hover_desktop']); ?>;--lv-link-item-bg-active-desktop:<?php echo esc_attr($section['bg_color_active_desktop']); ?>;--lv-link-item-bg-default-mobile:<?php echo esc_attr(!empty($section['bg_color_default_mobile']) ? $section['bg_color_default_mobile'] : $section['bg_color_default_desktop']); ?>;--lv-link-item-bg-hover-mobile:<?php echo esc_attr(!empty($section['bg_color_hover_mobile']) ? $section['bg_color_hover_mobile'] : $section['bg_color_hover_desktop']); ?>;--lv-link-item-bg-active-mobile:<?php echo esc_attr(!empty($section['bg_color_active_mobile']) ? $section['bg_color_active_mobile'] : $section['bg_color_active_desktop']); ?>;--lv-link-item-text-default:<?php echo esc_attr($section['text_color_default']); ?>;--lv-link-item-text-hover:<?php echo esc_attr($section['text_color_hover']); ?>;--lv-link-item-text-active:<?php echo esc_attr($section['text_color_active']); ?>;--lv-link-item-btn-bg:<?php echo esc_attr($section['button_bg_color']); ?>;--lv-link-item-btn-text:<?php echo esc_attr($section['button_text_color']); ?>;--lv-link-item-btn-radius:<?php echo esc_attr(!empty($section['button_border_radius']) ? $section['button_border_radius'] : '999px'); ?>;--lv-link-item-btn-bg-hover:<?php echo esc_attr($section['button_bg_hover']); ?>;--lv-link-item-btn-text-hover:<?php echo esc_attr($section['button_text_hover']); ?>;--lv-link-item-btn-border-hover:<?php echo esc_attr($section['button_border_hover']); ?>;--lv-link-item-btn-bg-active:<?php echo esc_attr($section['button_bg_active']); ?>;--lv-link-item-btn-text-active:<?php echo esc_attr($section['button_text_active']); ?>;--lv-link-item-btn-border-active:<?php echo esc_attr($section['button_border_active']); ?>;--lv-link-item-btn2-bg:<?php echo esc_attr($section['button2_bg_color']); ?>;--lv-link-item-btn2-text:<?php echo esc_attr($section['button2_text_color']); ?>;--lv-link-item-btn2-radius:<?php echo esc_attr(!empty($section['button2_border_radius']) ? $section['button2_border_radius'] : '999px'); ?>"
                     >
                         <span class="laville-link__title" style="<?php echo esc_attr($section['title_style']); ?>"><?php echo esc_html($section['title']); ?></span>
                         <div class="laville-link__text"><?php echo wp_kses_post($section['text']); ?></div>
