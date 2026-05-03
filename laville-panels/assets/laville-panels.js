@@ -108,8 +108,13 @@
       }
 
       if (index >= links.length) {
+        applyIdle({
+          suppressInitialReturn: true,
+          source: 'autoplay'
+        });
+
         autoplayTimer = window.setTimeout(function () {
-          applyIdle();
+          runAutoplayStep(0);
         }, autoplaySectionPause);
         return;
       }
@@ -217,8 +222,15 @@
       }
     }
 
-    function applyIdle() {
-      clearAllTimers();
+    function applyIdle(options) {
+      options = options || {};
+
+      clearSectionIdleTimer();
+      clearInitialReturnTimer();
+
+      if (options.source !== 'autoplay') {
+        clearAutoplayTimer();
+      }
 
       links.forEach(function (link) {
         link.classList.remove('is-active');
@@ -226,7 +238,10 @@
 
       transitionToImage(idleBg, getIdleSizeConfig(), 'idle');
       activeIndex = -1;
-      scheduleInitialReturn();
+
+      if (!options.suppressInitialReturn) {
+        scheduleInitialReturn();
+      }
     }
 
     function applyInitial() {

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: La Ville Cinematic Panels
  * Description: Full-frame 3-panel cinematic shortcode with global settings page.
- * Version: 1.10.0
+ * Version: 1.10.1
  * Author: Home La Ville
  */
 
